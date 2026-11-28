@@ -39,6 +39,7 @@ public class PrestamoService {
     /**
      * RN-03: registra un préstamo. Decisiones en orden: D1 libro existe,
      * D2 hay ejemplares, D3 estudiante ACTIVO, D4 menos de 3 préstamos activos.
+     * RN-05 (sin préstamos vencidos) se valida en {@link #verificarSinPrestamosVencidos}.
      */
     @Transactional
     public Prestamo registrarPrestamo(Long estudianteId, Long libroId) {
@@ -54,6 +55,7 @@ public class PrestamoService {
         if (estudiante == null) {                                                          // D3
             throw new ReglaNegocioException("El estudiante no existe o no está ACTIVO");   // 5
         }
+        verificarSinPrestamosVencidos(estudianteId);                                       // RN-05
         long activos = prestamoRepository.countByEstudianteIdAndEstado(estudianteId, Prestamo.ACTIVO); // 6
         if (activos >= MAXIMO_PRESTAMOS_ACTIVOS) {                                         // D4
             throw new ReglaNegocioException("El estudiante ya tiene 3 préstamos activos"); // 7
@@ -62,6 +64,19 @@ public class PrestamoService {
         libroRepository.save(libro);
         return prestamoRepository.save(
                 new Prestamo(estudiante, libro, LocalDate.now(), Prestamo.ACTIVO));
+    }
+
+    /**
+     * RN-05: un estudiante con préstamos vencidos (ACTIVO y fecha de vencimiento anterior a hoy)
+     * no puede solicitar otro préstamo. Un préstamo que vence hoy todavía no está vencido.
+     */
+    private void verificarSinPrestamosVencidos(Long estudianteId) {
+        LocalDate hoy = LocalDate.now();
+        if (prestamoRepository.existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(
+                estudianteId, Prestamo.ACTIVO, hoy)) {
+            throw new ReglaNegocioException(
+                    "El estudiante tiene préstamos vencidos: debe devolverlos antes de solicitar otro");
+        }
     }
 
     /**

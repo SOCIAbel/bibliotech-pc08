@@ -13,6 +13,8 @@ export interface Estudiante {
 export interface Prestamo {
   id: number;
   fechaPrestamo: string;
+  /** RN-05: fecha límite de devolución (fecha de préstamo + 7 días). */
+  fechaVencimiento?: string | null;
   estado: 'ACTIVO' | 'DEVUELTO';
   estudiante: Estudiante;
   libro: Libro;

@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS prestamos (
     estudiante_id BIGINT,
     libro_id BIGINT,
     fecha_prestamo DATE,
+    fecha_vencimiento DATE,
     estado VARCHAR(255)
 );
 

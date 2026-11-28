@@ -136,4 +136,36 @@ describe('Pantalla 2 · Registrar préstamo', () => {
     // Assert
     expect(html.querySelector('[data-cy=mensaje-estudiante]')?.textContent).toContain('Ya existe un estudiante');
   });
+
+  describe('RN-05 · préstamos vencidos', () => {
+    const HOY = new Date(2026, 10, 28); // 28/11/2026
+
+    it('un préstamo ACTIVO que venció ayer está vencido; uno que vence hoy, no', () => {
+      expect(component.estaVencido({ ...PRESTAMO, fechaVencimiento: '2026-11-27' }, HOY)).toBe(true);
+      expect(component.estaVencido({ ...PRESTAMO, fechaVencimiento: '2026-11-28' }, HOY)).toBe(false);
+    });
+
+    it('un préstamo DEVUELTO o sin fecha de vencimiento nunca está vencido', () => {
+      expect(component.estaVencido({ ...PRESTAMO, estado: 'DEVUELTO', fechaVencimiento: '2026-01-01' }, HOY)).toBe(false);
+      expect(component.estaVencido({ ...PRESTAMO, fechaVencimiento: null }, HOY)).toBe(false);
+    });
+
+    it('marca VENCIDO en la tabla y muestra el rechazo del backend', () => {
+      // Arrange: se recarga la tabla con un préstamo vencido hace meses
+      component.cargar();
+      responderCarga([{ ...PRESTAMO, fechaVencimiento: '2026-01-10' }]);
+      component.estudianteId = 1;
+      component.libroId = 1;
+      // Act
+      component.registrarPrestamo();
+      ultimoPost('/api/prestamos').flush(
+        { mensaje: 'El estudiante tiene préstamos vencidos: debe devolverlos antes de solicitar otro' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      fixture.detectChanges();
+      // Assert
+      expect(html.querySelector('[data-cy=prestamo-vencido]')?.textContent).toContain('VENCIDO');
+      expect(html.querySelector('[data-cy=mensaje-prestamo]')?.textContent).toContain('préstamos vencidos');
+    });
+  });
 });

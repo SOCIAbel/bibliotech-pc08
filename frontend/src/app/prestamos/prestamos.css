@@ -1,4 +1,14 @@
 /* Estilos en src/styles.css */
+.vencido {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #a71d2a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .dos-columnas {
   display: grid;
   grid-template-columns: 1fr 1fr;
