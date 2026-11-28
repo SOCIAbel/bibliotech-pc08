@@ -1,0 +1,86 @@
+name: Rendimiento (JMeter)
+
+# Levanta BiblioTech con docker compose y ejecuta el plan de JMeter de performance/.
+# Se ejecuta a mano (pestaña Actions → Run workflow) o cuando cambia el plan o el backend en un PR.
+on:
+  workflow_dispatch:
+    inputs:
+      usuarios:
+        description: 'Usuarios concurrentes'
+        default: '50'
+      iteraciones:
+        description: 'Iteraciones por usuario'
+        default: '20'
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'performance/**'
+      - 'backend/src/main/**'
+      - '.github/workflows/rendimiento.yml'
+
+permissions:
+  contents: read
+
+env:
+  JMETER_VERSION: 5.6.3
+  USUARIOS: ${{ inputs.usuarios || '50' }}
+  ITERACIONES: ${{ inputs.iteraciones || '20' }}
+
+jobs:
+  jmeter:
+    name: JMeter · ${{ inputs.usuarios || '50' }} usuarios concurrentes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Crear .env de prueba (contraseña aleatoria, no se guarda)
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+
+      - name: Levantar PostgreSQL y backend
+        run: docker compose up -d --build db backend
+
+      - name: Esperar al backend
+        run: |
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/api/libros >/dev/null && exit 0; sleep 3; done
+          docker compose logs backend --tail 80; exit 1
+
+      - name: Caché de JMeter
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: apache-jmeter-${{ env.JMETER_VERSION }}
+          key: jmeter-${{ env.JMETER_VERSION }}
+
+      - name: Instalar JMeter
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL -o jmeter.tgz "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz"
+          tar -xzf jmeter.tgz
+
+      - name: Ejecutar el plan
+        run: |
+          mkdir -p resultados
+          ./apache-jmeter-${JMETER_VERSION}/bin/jmeter -n \
+            -t performance/bibliotech-carga.jmx \
+            -Jhost=localhost -Jport=8080 -Jusuarios=${USUARIOS} -Jiteraciones=${ITERACIONES} -Jrampa=10 \
+            -l resultados/resultados.jtl -j resultados/jmeter.log \
+            -e -o resultados/reporte-html
+
+      - name: Resumen (tiempo de respuesta y % de error)
+        run: |
+          echo "### JMeter · ${USUARIOS} usuarios × ${ITERACIONES} iteraciones" >> "$GITHUB_STEP_SUMMARY"
+          python3 performance/resumen.py resultados/resultados.jtl --markdown | tee -a "$GITHUB_STEP_SUMMARY" resultados/resumen.md
+
+      - name: Guardar resultados y reporte HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-resultados
+          path: resultados
+          retention-days: 30
+
+      - name: Apagar
+        if: always()
+        run: docker compose down -v
