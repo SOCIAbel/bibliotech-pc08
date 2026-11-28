@@ -155,6 +155,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # El plan gratuito de SonarCloud solo analiza la rama principal y los pull requests:
+      # en un push a develop o feature/* el análisis lo cubre el PR correspondiente.
+      ANALIZAR: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -176,8 +179,12 @@ jobs:
         if: env.SONAR_TOKEN == ''
         run: echo "::warning::SONAR_TOKEN no está configurado en GitHub Secrets; se omite el análisis de SonarCloud."
 
+      - name: Rama sin análisis en el plan gratuito
+        if: env.ANALIZAR != 'true'
+        run: echo "::notice::SonarCloud (plan gratuito) analiza solo main y los pull requests; este push a ${{ github.ref_name }} se analiza en su PR."
+
       - name: Análisis SonarCloud (espera el quality gate)
-        if: env.SONAR_TOKEN != ''
+        if: env.SONAR_TOKEN != '' && env.ANALIZAR == 'true'
         uses: SonarSource/sonarqube-scan-action@v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
