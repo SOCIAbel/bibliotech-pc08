@@ -1,0 +1,148 @@
+name: CD
+
+# Entrega continua de BiblioTech:
+#   1. vuelve a ejecutar todo el CI (pruebas, cobertura, SonarCloud, Trivy, compose)
+#   2. publica las imágenes del backend y del frontend en GitHub Container Registry
+#   3. despliega en Render la versión recién publicada y verifica que responda por HTTPS
+# - push a main (integración de develop): imágenes sha-<commit> y latest, despliegue automático
+# - etiqueta vX.Y.Z: imágenes vX.Y.Z / X.Y.Z / X.Y, despliegue de esa versión
+# - manual (workflow_dispatch): rollback, vuelve a desplegar una versión ya publicada
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión ya publicada a desplegar (rollback), por ejemplo v1.0.0'
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+env:
+  REGISTRO: ghcr.io
+
+jobs:
+  ci:
+    name: CI completo
+    if: github.event_name != 'workflow_dispatch'
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  publicar:
+    name: Publicar imagen · ${{ matrix.servicio }}
+    needs: ci
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        servicio: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Nombre de la imagen en minúsculas
+        id: nombre
+        run: echo "imagen=${REGISTRO}/${GITHUB_REPOSITORY_OWNER,,}/bibliotech-${{ matrix.servicio }}" >> "$GITHUB_OUTPUT"
+
+      - name: Etiquetas (versionado semántico)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.nombre.outputs.imagen }}
+          tags: |
+            type=semver,pattern=v{{version}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
+          labels: |
+            org.opencontainers.image.title=bibliotech-${{ matrix.servicio }}
+            org.opencontainers.image.description=BiblioTech ${{ matrix.servicio }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Iniciar sesión en GHCR (token automático del workflow)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRO }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construir y publicar (Dockerfile multi-stage)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.servicio }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.servicio }}
+          cache-to: type=gha,scope=${{ matrix.servicio }},mode=max
+
+      - name: Resumen
+        run: |
+          echo "### Imagen ${{ matrix.servicio }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '${{ steps.meta.outputs.tags }}' | sed 's/^/- `/; s/$/`/' >> "$GITHUB_STEP_SUMMARY"
+
+  desplegar:
+    name: Desplegar en Render
+    needs: publicar
+    if: always() && (needs.publicar.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: ${{ vars.FRONTEND_URL }}
+    env:
+      HOOK_BACKEND: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+      HOOK_FRONTEND: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+    steps:
+      - name: Versión a desplegar
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="sha-${GITHUB_SHA::7}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+          echo "Desplegando la versión **$TAG**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Aviso si faltan los deploy hooks
+        if: env.HOOK_BACKEND == '' || env.HOOK_FRONTEND == ''
+        run: echo "::warning::Faltan RENDER_DEPLOY_HOOK_BACKEND / RENDER_DEPLOY_HOOK_FRONTEND en GitHub Secrets; no se despliega."
+
+      - name: Desplegar backend y frontend con la imagen de esta versión
+        if: env.HOOK_BACKEND != '' && env.HOOK_FRONTEND != ''
+        run: |
+          set -euo pipefail
+          for servicio in backend frontend; do
+            imagen="ghcr.io/${{ steps.version.outputs.owner }}/bibliotech-${servicio}:${{ steps.version.outputs.tag }}"
+            hook=$([ "$servicio" = backend ] && echo "$HOOK_BACKEND" || echo "$HOOK_FRONTEND")
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST --get --data-urlencode "imgURL=${imagen}" "$hook")
+            echo "Render ($servicio) <- $imagen : HTTP $codigo"
+            [ "$codigo" -ge 200 ] && [ "$codigo" -lt 300 ]
+          done
+
+      - name: Verificar el sistema desplegado (HTTPS, frontend -> backend)
+        if: env.HOOK_BACKEND != '' && env.HOOK_FRONTEND != '' && vars.FRONTEND_URL != ''
+        run: |
+          # Render tarda unos minutos en descargar la imagen y arrancar Spring Boot
+          for i in $(seq 1 40); do
+            codigo=$(curl -s -o /tmp/libros.json -w '%{http_code}' "${{ vars.FRONTEND_URL }}/api/libros" || true)
+            echo "intento $i: HTTP $codigo"
+            if [ "$codigo" = "200" ] && grep -q '"isbn"' /tmp/libros.json; then
+              echo "✅ ${{ vars.FRONTEND_URL }} responde y el frontend consume al backend" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::El sistema no respondió a tiempo en ${{ vars.FRONTEND_URL }}"
+          exit 1
