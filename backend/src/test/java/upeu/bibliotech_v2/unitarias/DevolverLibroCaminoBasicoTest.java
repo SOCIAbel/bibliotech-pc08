@@ -50,7 +50,7 @@ class DevolverLibroCaminoBasicoTest {
     @DisplayName("C1: 1-D1(V)-2 · el préstamo no existe")
     void c1_prestamoNoExiste() {
         // Arrange
-        when(prestamoRepository.findById(99L)).thenReturn(Optional.empty());
+        when(prestamoRepository.buscarParaActualizar(99L)).thenReturn(Optional.empty());
         // Act + Assert
         assertThrows(RecursoNoEncontradoException.class, () -> servicio.devolverLibro(99L));
     }
@@ -59,7 +59,7 @@ class DevolverLibroCaminoBasicoTest {
     @DisplayName("C2: 1-D1(F)-D2(V)-3 · el préstamo ya está DEVUELTO")
     void c2_prestamoYaDevuelto() {
         // Arrange
-        when(prestamoRepository.findById(1L)).thenReturn(Optional.of(prestamo(Prestamo.DEVUELTO)));
+        when(prestamoRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(prestamo(Prestamo.DEVUELTO)));
         // Act + Assert
         assertThrows(ReglaNegocioException.class, () -> servicio.devolverLibro(1L));
     }
@@ -68,7 +68,7 @@ class DevolverLibroCaminoBasicoTest {
     @DisplayName("C3: 1-D1(F)-D2(F)-4 · devolución exitosa, sube un ejemplar")
     void c3_devolucionExitosa() {
         // Arrange
-        when(prestamoRepository.findById(1L)).thenReturn(Optional.of(prestamo(Prestamo.ACTIVO)));
+        when(prestamoRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(prestamo(Prestamo.ACTIVO)));
         when(prestamoRepository.save(any(Prestamo.class))).thenAnswer(inv -> inv.getArgument(0));
         // Act
         Prestamo devuelto = servicio.devolverLibro(1L);

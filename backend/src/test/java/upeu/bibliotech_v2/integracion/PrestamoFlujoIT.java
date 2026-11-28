@@ -15,8 +15,14 @@ import upeu.bibliotech_v2.model.Prestamo;
 import upeu.bibliotech_v2.repository.EstudianteRepository;
 import upeu.bibliotech_v2.repository.LibroRepository;
 import upeu.bibliotech_v2.repository.PrestamoRepository;
+import upeu.bibliotech_v2.service.PrestamoService;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -41,6 +47,8 @@ class PrestamoFlujoIT {
     private EstudianteRepository estudianteRepository;
     @Autowired
     private PrestamoRepository prestamoRepository;
+    @Autowired
+    private PrestamoService prestamoService;
 
     private Libro libroConEjemplares;
     private Libro libroSinEjemplares;
@@ -177,5 +185,35 @@ class PrestamoFlujoIT {
                 .andExpect(jsonPath("$.length()").value(2));
         mockMvc.perform(get("/api/prestamos"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Concurrencia: préstamos y devoluciones simultáneos no pierden ejemplares (hallazgo JMeter)")
+    void concurrenciaNoPierdeEjemplares() throws Exception {
+        // Arrange: un libro con 1000 ejemplares y 10 estudiantes que prestan y devuelven a la vez
+        Libro libro = libroRepository.save(new Libro("978-900", "Concurrencia", "JMeter", 1000));
+        List<Estudiante> estudiantes = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            estudiantes.add(estudianteRepository.save(new Estudiante("8000000" + i, "Hilo " + i, Estudiante.ACTIVO)));
+        }
+        ExecutorService hilos = Executors.newFixedThreadPool(10);
+        List<Future<?>> tareas = new ArrayList<>();
+        // Act
+        for (Estudiante e : estudiantes) {
+            tareas.add(hilos.submit(() -> {
+                for (int k = 0; k < 20; k++) {
+                    Prestamo p = prestamoService.registrarPrestamo(e.getId(), libro.getId());
+                    prestamoService.devolverLibro(p.getId());
+                }
+                return null;
+            }));
+        }
+        for (Future<?> t : tareas) {
+            t.get();
+        }
+        hilos.shutdown();
+        // Assert: 200 préstamos y 200 devoluciones, el stock vuelve exactamente a 1000
+        assertEquals(1000, libroRepository.findById(libro.getId()).orElseThrow().getEjemplaresDisponibles());
+        assertEquals(200, prestamoRepository.countByEstudianteIdAndEstado(estudiantes.get(0).getId(), Prestamo.DEVUELTO) * 10);
     }
 }
