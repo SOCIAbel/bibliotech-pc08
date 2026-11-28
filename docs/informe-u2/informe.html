@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe · Pipeline CI/CD y despliegue con contenedores · BiblioTech</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.34; color: #1d2733; margin: 0; }
+  h2 { font-size: 13pt; color: #173b67; border-bottom: 2px solid #173b67; padding-bottom: 2px; margin: 10px 0 6px; break-after: avoid; }
+  h2.primero { margin-top: 0; }
+  h3 { font-size: 10.6pt; color: #173b67; margin: 9px 0 4px; break-after: avoid; }
+  p { margin: 0 0 6px; }
+  ul { margin: 0 0 6px; padding-left: 17px; }
+  li { margin-bottom: 2px; }
+  .salto { break-before: page; }
+  table { width: 100%; border-collapse: collapse; margin: 3px 0 8px; font-size: 8.5pt; break-inside: avoid; }
+  th { background: #173b67; color: #fff; text-align: left; padding: 3px 5px; font-weight: 600; }
+  td { border-bottom: 1px solid #d5dbe3; padding: 2.6px 5px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 7.9pt; }
+  code { background: #eef1f5; padding: 0 2px; border-radius: 2px; }
+  pre { background: #f3f5f8; border-left: 3px solid #173b67; padding: 5px 7px; margin: 3px 0 7px; white-space: pre; line-height: 1.25; break-inside: avoid; overflow: hidden; }
+  figure { margin: 3px 0 7px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #ccd3dc; }
+  figcaption { font-size: 7.9pt; color: #555; margin-top: 1px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-items: start; }
+  .nota { background: #eef4fb; border-left: 3px solid #1769aa; padding: 5px 8px; font-size: 8.8pt; margin: 5px 0 8px; break-inside: avoid; }
+  .alerta { background: #fdf3e7; border-left: 3px solid #d9822b; padding: 5px 8px; font-size: 8.8pt; margin: 5px 0 8px; break-inside: avoid; }
+  .ok { color: #1e7b34; font-weight: bold; }
+  .mal { color: #a71d2a; font-weight: bold; }
+  .portada { height: 268mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; padding: 16mm 8mm 4mm; break-after: page; }
+  .portada .inst { font-size: 15pt; font-weight: bold; color: #173b67; letter-spacing: .5px; }
+  .portada .sub { font-size: 11.5pt; margin-top: 4px; }
+  .portada .titulo { font-size: 23pt; font-weight: bold; color: #173b67; margin: 10px 0; line-height: 1.2; }
+  .portada .producto { font-size: 12pt; color: #444; }
+  .portada table { width: 84%; margin: 0 auto; font-size: 10.5pt; }
+  .portada td { border-bottom: 1px solid #d5dbe3; text-align: left; padding: 6px 8px; background: none !important; }
+  .portada td:first-child { font-weight: bold; color: #173b67; width: 30%; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div>
+    <div class="inst">UNIVERSIDAD PERUANA UNIÓN</div>
+    <div class="sub">Facultad de Ingeniería y Arquitectura</div>
+    <div class="sub">E.P. Ingeniería de Sistemas</div>
+  </div>
+  <div>
+    <div class="producto">PRODUCTO ACADÉMICO · UNIDAD 2</div>
+    <div class="titulo">Pipeline CI/CD y despliegue<br>con contenedores de BiblioTech</div>
+    <div class="producto">Git Flow, GitHub Actions, SonarCloud, Docker multi-stage, Docker Compose,<br>GitHub Container Registry, Render (HTTPS), JMeter y Trivy</div>
+  </div>
+  <table>
+    <tr><td>Curso</td><td>Pruebas y Despliegue del Software</td></tr>
+    <tr><td>Docente</td><td>Dayvis Victor Farfan Gavancho</td></tr>
+    <tr><td>Integrante</td><td>Abel Josue Colquehuanca Humpiri</td></tr>
+    <tr><td>Repositorio</td><td><a href="https://github.com/SOCIAbel/bibliotech-pc08">https://github.com/SOCIAbel/bibliotech-pc08</a></td></tr>
+    <tr><td>Sistema desplegado</td><td><a href="https://bibliotech-sociabel.onrender.com">https://bibliotech-sociabel.onrender.com</a></td></tr>
+    <tr><td>Versión</td><td><code>v1.0.0</code> · imágenes <code>ghcr.io/sociabel/bibliotech-backend</code> y <code>-frontend</code></td></tr>
+    <tr><td>Fecha</td><td>Noviembre de 2026</td></tr>
+  </table>
+  <div class="sub" style="font-size:9.5pt;color:#666">Lima – Perú</div>
+</section>
+
+<!-- ============ 1. PIPELINE ============ -->
+<h2 class="primero">1. Diagrama del pipeline: del commit al despliegue</h2>
+<p>BiblioTech mantiene su backend Spring Boot, sus dos pantallas Angular y la suite de pruebas de la Unidad 1. Lo nuevo es el camino automático que lleva cada cambio de GitHub a producción. Cada <i>push</i> se compila, se prueba y se analiza. Lo que llega a <code>main</code> se empaqueta en dos contenedores, se publica en el registro de GitHub y se despliega con HTTPS.</p>
+<figure>
+<svg viewBox="0 0 760 432" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="10">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a5a6e"/></marker>
+  </defs>
+  <g stroke="#4a5a6e" stroke-width="1.4" fill="none" marker-end="url(#f)">
+    <line x1="126" y1="80" x2="144" y2="80"/>
+    <line x1="264" y1="80" x2="282" y2="80"/>
+    <line x1="594" y1="80" x2="610" y2="80"/>
+    <polyline points="682,120 682,180 73,180 73,198"/>
+    <line x1="138" y1="243" x2="152" y2="243"/>
+    <line x1="288" y1="243" x2="302" y2="243"/>
+    <line x1="450" y1="243" x2="464" y2="243"/>
+    <line x1="606" y1="243" x2="620" y2="243"/>
+    <line x1="536" y1="286" x2="536" y2="314"/>
+    <line x1="134" y1="378" x2="156" y2="378"/>
+    <line x1="330" y1="378" x2="352" y2="378"/>
+    <line x1="526" y1="378" x2="548" y2="378"/>
+  </g>
+  <text x="380" y="176" font-size="8.5" fill="#4a5a6e" text-anchor="middle">si los 5 checks están en verde y el PR se aprueba</text>
+
+  <!-- fila 1: integración continua -->
+  <g fill="#eef4fb" stroke="#1769aa"><rect x="8" y="40" width="118" height="80" rx="6"/><rect x="146" y="40" width="118" height="80" rx="6"/><rect x="612" y="40" width="140" height="80" rx="6"/></g>
+  <text x="67" y="60" text-anchor="middle" font-weight="bold" fill="#173b67">1 · Commit</text>
+  <text x="67" y="77" text-anchor="middle" font-size="9">git push a una rama</text>
+  <text x="67" y="90" text-anchor="middle" font-size="9"><tspan font-family="Consolas">feature/*</tspan></text>
+  <text x="67" y="110" text-anchor="middle" font-size="9" font-weight="bold" fill="#1769aa">Git</text>
+  <text x="205" y="60" text-anchor="middle" font-weight="bold" fill="#173b67">2 · Pull request</text>
+  <text x="205" y="77" text-anchor="middle" font-size="9">feature/* → develop</text>
+  <text x="205" y="90" text-anchor="middle" font-size="9">plantilla de revisión</text>
+  <text x="205" y="110" text-anchor="middle" font-size="9" font-weight="bold" fill="#1769aa">GitHub</text>
+  <rect x="284" y="6" width="310" height="154" rx="8" fill="#f3f8fd" stroke="#1769aa" stroke-width="1.6"/>
+  <text x="439" y="23" text-anchor="middle" font-weight="bold" fill="#173b67">3 · CI · ci.yml (GitHub Actions)</text>
+  <g fill="#fff" stroke="#9cb8d6"><rect x="292" y="32" width="145" height="36" rx="4"/><rect x="443" y="32" width="145" height="36" rx="4"/><rect x="292" y="74" width="145" height="36" rx="4"/><rect x="443" y="74" width="145" height="36" rx="4"/><rect x="292" y="116" width="145" height="36" rx="4"/></g>
+  <rect x="443" y="116" width="145" height="36" rx="4" fill="#fff" stroke="#9cb8d6" stroke-dasharray="3 2"/>
+  <g font-size="9" text-anchor="middle">
+    <text x="364" y="47" font-weight="bold">Backend</text><text x="364" y="60">mvn verify · JaCoCo ≥ 80 %</text>
+    <text x="515" y="47" font-weight="bold">Frontend</text><text x="515" y="60">ng lint · ng test · ng build</text>
+    <text x="364" y="89" font-weight="bold">Contenedores</text><text x="364" y="102">compose up · Newman</text>
+    <text x="515" y="89" font-weight="bold">SonarCloud</text><text x="515" y="102">análisis + quality gate</text>
+    <text x="364" y="131" font-weight="bold">Seguridad · Trivy</text><text x="364" y="144">CVE CRITICAL ⇒ falla</text>
+    <text x="515" y="131" font-weight="bold">Caché</text><text x="515" y="144">Maven · npm · capas Docker</text>
+  </g>
+  <text x="682" y="60" text-anchor="middle" font-weight="bold" fill="#173b67">4 · Revisión y merge</text>
+  <text x="682" y="77" text-anchor="middle" font-size="9">5 checks obligatorios</text>
+  <text x="682" y="90" text-anchor="middle" font-size="9">develop y main protegidas</text>
+  <text x="682" y="110" text-anchor="middle" font-size="9" font-weight="bold" fill="#1769aa">GitHub</text>
+
+  <!-- fila 2: entrega continua -->
+  <g fill="#eef7f0" stroke="#1e7b34"><rect x="8" y="200" width="130" height="86" rx="6"/><rect x="154" y="200" width="134" height="86" rx="6"/><rect x="304" y="200" width="146" height="86" rx="6"/><rect x="466" y="200" width="140" height="86" rx="6"/><rect x="622" y="200" width="130" height="86" rx="6"/></g>
+  <g text-anchor="middle">
+    <text x="73" y="220" font-weight="bold" fill="#173b67">5 · Release</text>
+    <text x="73" y="237" font-size="9">PR develop → main</text>
+    <text x="73" y="250" font-size="9">etiqueta <tspan font-family="Consolas">v1.0.0</tspan></text>
+    <text x="73" y="274" font-size="9" font-weight="bold" fill="#1e7b34">Git Flow</text>
+    <text x="221" y="220" font-weight="bold" fill="#173b67">6 · CD · cd.yml</text>
+    <text x="221" y="237" font-size="9">vuelve a correr el</text>
+    <text x="221" y="250" font-size="9">CI completo</text>
+    <text x="221" y="274" font-size="9" font-weight="bold" fill="#1e7b34">GitHub Actions</text>
+    <text x="377" y="220" font-weight="bold" fill="#173b67">7 · Imágenes</text>
+    <text x="377" y="237" font-size="9">docker buildx multi-stage</text>
+    <text x="377" y="250" font-size="9">v1.0.0 · latest · sha-…</text>
+    <text x="377" y="274" font-size="9" font-weight="bold" fill="#1e7b34">GHCR</text>
+    <text x="536" y="220" font-weight="bold" fill="#173b67">8 · Despliegue</text>
+    <text x="536" y="237" font-size="9">deploy hook con la imagen</text>
+    <text x="536" y="250" font-size="9">blue-green + health check</text>
+    <text x="536" y="274" font-size="9" font-weight="bold" fill="#1e7b34">Render</text>
+    <text x="687" y="220" font-weight="bold" fill="#173b67">9 · Verificación</text>
+    <text x="687" y="237" font-size="9">GET /api/libros a través</text>
+    <text x="687" y="250" font-size="9">del frontend, por HTTPS</text>
+    <text x="687" y="274" font-size="9" font-weight="bold" fill="#1e7b34">curl</text>
+  </g>
+
+  <!-- fila 3: producción -->
+  <rect x="8" y="316" width="744" height="112" rx="8" fill="#f6f7f9" stroke="#173b67" stroke-dasharray="5 3"/>
+  <text x="380" y="333" text-anchor="middle" font-weight="bold" fill="#173b67">Producción en Render · HTTPS (TLS 1.3) · secretos solo en GitHub Secrets y en Render</text>
+  <g fill="#fff" stroke="#173b67"><rect x="24" y="348" width="110" height="62" rx="5"/><rect x="158" y="348" width="172" height="62" rx="5"/><rect x="354" y="348" width="172" height="62" rx="5"/><rect x="550" y="348" width="190" height="62" rx="5"/></g>
+  <g text-anchor="middle" font-size="9">
+    <text x="79" y="370" font-weight="bold" font-size="10">Usuario</text><text x="79" y="385">navegador</text><text x="79" y="398">https://…onrender.com</text>
+    <text x="244" y="370" font-weight="bold" font-size="10">bibliotech-sociabel</text><text x="244" y="385">nginx + Angular (frontend)</text><text x="244" y="398">reenvía /api → backend</text>
+    <text x="440" y="370" font-weight="bold" font-size="10">bibliotech-sociabel-api</text><text x="440" y="385">Spring Boot · perfil prod</text><text x="440" y="398">health check /api/libros</text>
+    <text x="645" y="370" font-weight="bold" font-size="10">PostgreSQL (Render)</text><text x="645" y="385">DB_HOST, DB_USER, DB_PASSWORD…</text><text x="645" y="398">inyectadas por Render</text>
+  </g>
+</svg>
+<figcaption>Figura 1. Pipeline de BiblioTech. Azul: integración continua en cada <i>push</i> y PR. Verde: entrega continua al integrar en <code>main</code>.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:17%">Workflow</th><th style="width:36%">Cuándo se ejecuta</th><th>Qué hace</th></tr>
+  <tr><td><code>ci.yml</code></td><td><i>push</i> a <code>develop</code> y <code>feature/**</code>, PR a <code>develop</code> o <code>main</code>, y llamado desde <code>cd.yml</code></td><td>5 jobs: backend, frontend, contenedores + Postman, SonarCloud y Trivy (sección 3)</td></tr>
+  <tr><td><code>cd.yml</code></td><td><i>push</i> a <code>main</code> (versión <code>sha-…</code>), etiqueta <code>v*.*.*</code> (versión semántica) o a mano con una versión (rollback)</td><td>CI completo → publica 2 imágenes en GHCR → despliega en Render con <i>deploy hooks</i> → verifica por HTTPS que el frontend responde con datos del backend</td></tr>
+  <tr><td><code>rendimiento.yml</code></td><td>A mano, o en un PR a <code>develop</code> que toca <code>backend/src/main</code> o <code>performance/</code></td><td>Levanta PostgreSQL y el backend con Compose y ejecuta el plan de JMeter con 50 usuarios concurrentes (sección 6)</td></tr>
+</table>
+
+<!-- ============ 2. RAMAS ============ -->
+<h2>2. Política de ramas y revisión</h2>
+    <table>
+      <tr><th style="width:17%">Rama</th><th>Uso</th><th style="width:40%">Cómo se integra</th></tr>
+      <tr><td><code>main</code></td><td>Versión estable, la que está desplegada</td><td>Solo por PR de release desde <code>develop</code></td></tr>
+      <tr><td><code>develop</code></td><td>Integración de funcionalidades terminadas</td><td>PR desde <code>feature/*</code></td></tr>
+      <tr><td><code>feature/&lt;tema&gt;</code></td><td>Un cambio acotado (p. ej. <code>feature/u2-contenedores-cd</code>)</td><td>Nace de <code>develop</code> y vuelve por PR</td></tr>
+      <tr><td><code>hotfix/&lt;tema&gt;</code></td><td>Corrección urgente en producción</td><td>Nace de <code>main</code>; PR a <code>main</code> y a <code>develop</code></td></tr>
+    </table>
+    <p><b>Protección de <code>main</code></b> (configurada con la API de GitHub): exige PR, exige los 5 checks del CI en verde, y prohíbe <i>force push</i> y borrar la rama. Las versiones se marcan con etiquetas semánticas <code>vX.Y.Z</code> sobre <code>main</code>. Los commits usan el formato <code>tipo: descripción</code> (<code>ci</code>, <code>cd</code>, <code>fix</code>, <code>perf</code>, <code>docs</code>).</p>
+<p><b>Criterios para aprobar un PR</b> (están en la plantilla <code>.github/pull_request_template.md</code>):</p>
+<ol style="margin:0 0 6px;padding-left:17px">
+  <li>CI en verde: compila y pasan <code>mvn verify</code> y <code>ng test</code>.</li>
+  <li>JaCoCo ≥ 80 %.</li>
+  <li>Quality gate de SonarCloud aprobado.</li>
+  <li>Ningún secreto en el diff.</li>
+  <li>El PR hace solo lo que dice su título.</li>
+  <li>El código nuevo trae pruebas.</li>
+  <li>Se actualizan README o <code>docs/</code> si cambia cómo se ejecuta o se despliega.</li>
+</ol>
+<table>
+  <tr><th style="width:5%">PR</th><th style="width:27%">Rama → destino</th><th>Qué se revisó y qué se pidió (comentario de revisión)</th></tr>
+  <tr><td>#1</td><td><code>feature/u2-integracion-continua</code> → develop</td><td>La primera ejecución falló en Trivy: 4 CVE CRITICAL en Tomcat 11.0.24. Se exigió la corrección <code>6c7cb4f</code> antes de aprobar; la segunda ejecución salió con 0 vulnerabilidades.</td></tr>
+  <tr><td>#2</td><td><code>feature/u2-contenedores-cd</code> → develop</td><td>Revisión de imágenes:
+    <ul style="margin:2px 0 0">
+      <li>Las imágenes finales no llevan herramientas de compilación.</li>
+      <li>El backend corre como usuario sin privilegios.</li>
+      <li>El archivo <code>.env</code> no se versiona.</li>
+    </ul>
+    Mejora anotada: migrar de <code>ddl-auto=update</code> a Flyway.</td></tr>
+  <tr><td>#3</td><td><code>feature/u2-rendimiento-seguridad</code> → develop</td><td>Se reprodujo con JMeter el defecto de concurrencia (stock 99 953 en vez de 100 000). Se pidió una prueba de regresión que falle sin el bloqueo. El p95 de 29 ms se aceptó.</td></tr>
+  <tr><td>#4</td><td><code>develop</code> → main (release)</td><td>Los 5 checks obligatorios en verde y los PR #1–#3 revisados uno por uno. Se aprobó y se creó la etiqueta <code>v1.0.0</code>.</td></tr>
+  <tr><td>#5</td><td><code>feature/u2-url-publica</code> → develop</td><td>README con la URL pública y las insignias de CI, CD y SonarCloud. Se comprobó que las URL respondían por HTTPS.</td></tr>
+  <tr><td>#7</td><td><code>fix/sonar-solo-main-y-pr</code> → develop</td><td>Corrige la falla de SonarCloud en los <i>push</i> a <code>develop</code> (sección 3.1). Se verificó que el quality gate se sigue evaluando en cada PR y en <code>main</code>.</td></tr>
+  <tr><td>#6</td><td><code>develop</code> → main (release)</td><td>Primer merge en <code>main</code> con los <i>deploy hooks</i> configurados: disparó el despliegue automático (sección 5.3).</td></tr>
+</table>
+<div class="nota"><b>Equipo de un integrante.</b> GitHub no deja que el autor apruebe su propio PR. Por eso la revisión quedó como comentario con la lista de verificación y la protección exige PR y checks, no una aprobación. Ningún cambio de la Unidad 2 entró directo a <code>main</code>: <code>git log --graph</code> muestra cada <code>feature/*</code> integrada en <code>develop</code> con un <i>merge commit</i> y un único release hacia <code>main</code>.</div>
+<pre>*   a282246 (main) Merge pull request #6 from SOCIAbel/develop             → despliegue automático sha-a282246
+|\
+| *   dd6b7c2 Merge pull request #7 from SOCIAbel/fix/sonar-solo-main-y-pr
+| | * 346b82b fix(ci): SonarCloud solo en main y pull requests (plan gratuito)
+| *   32cf163 Merge pull request #5 from SOCIAbel/feature/u2-url-publica
+| | * ed0ca23 docs: URL pública de producción e insignias de CI, CD y SonarCloud
+* | f410852 (tag: v1.0.0) Merge pull request #4 from SOCIAbel/develop
+|\|
+| *   37b6812 Merge pull request #3 from SOCIAbel/feature/u2-rendimiento-seguridad
+| | * 1c46c0b fix(concurrencia): bloqueo pesimista al modificar el stock de un libro
+| | * 3d2489c perf: plan JMeter de carga sobre GET /api/libros y POST /api/prestamos
+| *   827ca40 Merge pull request #2 from SOCIAbel/feature/u2-contenedores-cd
+| | * bd389d8 cd: contenedores multi-stage, compose, perfiles dev/prod y despliegue en Render
+| *   94705d0 Merge pull request #1 from SOCIAbel/feature/u2-integracion-continua
+| | * 6c7cb4f fix(seguridad): actualizar Tomcat a 11.0.25 y Jackson a 3.1.7
+| | * 0843c59 ci: pipeline con caché, pruebas U1, cobertura, SonarCloud y Trivy
+|/
+* d638481 docs: completar portada con integrante y docente   (fin de la Unidad 1)</pre>
+<figure>
+  <img src="../capturas/u2/prs.png" alt="Pull requests integrados" style="width:64%">
+  <figcaption>Figura 2. Pull requests #1 a #7, todos integrados y con comentario de revisión. El informe entra después por el mismo flujo. En el #5 se ve la falla de SonarCloud en el <i>push</i> que corrigió el #7.</figcaption>
+</figure>
+
+<!-- ============ 3. CI ============ -->
+<h2>3. Integración continua (<code>ci.yml</code>)</h2>
+<table>
+  <tr><th style="width:21%">Job</th><th>Qué hace</th><th style="width:15%">Caché</th><th style="width:15%">Artefacto</th></tr>
+  <tr><td>Backend · mvn verify + JaCoCo</td><td>
+    <ul style="margin:0">
+      <li>Compila con JDK 21.</li>
+      <li>Corre las <b>34 pruebas unitarias</b> de la U1 (Surefire) y las <b>14 de integración</b> (Failsafe, <code>@SpringBootTest</code> + H2).</li>
+      <li>Aplica la regla JaCoCo ≥ 80 % (<b>91,9 % líneas, 100 % ramas</b>).</li>
+      <li>Publica la cobertura en el resumen.</li>
+    </ul></td><td>Repositorio Maven (<code>setup-java</code>)</td><td><code>backend-reportes</code></td></tr>
+  <tr><td>Frontend · lint + ng test + build</td><td>
+    <ul style="margin:0">
+      <li><code>npm ci</code> y ESLint.</li>
+      <li><b>20 pruebas</b> Angular con Vitest y cobertura (99 % líneas, formato lcov).</li>
+      <li>Build de producción.</li>
+    </ul></td><td>npm (<code>setup-node</code>)</td><td><code>frontend-cobertura</code></td></tr>
+  <tr><td>Contenedores · docker compose + Postman</td><td>
+    <ul style="margin:0">
+      <li>Crea un <code>.env</code> con una contraseña aleatoria.</li>
+      <li>Levanta los 3 servicios con <code>docker compose up -d --build</code> y espera a que responda <code>/api/libros</code>.</li>
+      <li>Corre Newman (<b>17 requests, 38 aserciones</b>) contra el frontend (nginx → backend).</li>
+    </ul></td><td>Capas de Docker</td><td>Resumen con <code>docker compose ps</code></td></tr>
+  <tr><td>SonarCloud · quality gate</td><td>
+    <ul style="margin:0">
+      <li>Espera a backend y frontend y descarga sus clases y reportes de cobertura.</li>
+      <li>Analiza Java y TypeScript en cada PR y en <code>main</code>.</li>
+      <li>Espera el quality gate y falla si no aprueba.</li>
+    </ul></td><td>—</td><td>Panel de SonarCloud</td></tr>
+  <tr><td>Seguridad · Trivy</td><td>
+    <ul style="margin:0">
+      <li>Empaqueta el jar y lo escanea con Trivy.</li>
+      <li>Guarda el reporte completo.</li>
+      <li>Falla si hay una CVE CRITICAL que ya tiene corrección.</li>
+    </ul></td><td>Maven</td><td><code>trivy-backend</code></td></tr>
+</table>
+<h3>3.1 Ejecución fallida y corregida</h3>
+<div class="dos">
+  <figure><img src="../capturas/u2/ci-fallida.png" alt="CI fallido"><figcaption>Figura 3. Ejecución 46173443544 (PR #1): <span class="mal">falla</span> el job de Trivy.</figcaption></figure>
+  <figure><img src="../capturas/u2/ci-corregida.png" alt="CI corregido"><figcaption>Figura 4. Ejecución 46173974396, con la corrección: <span class="ok">todo en verde</span>.</figcaption></figure>
+</div>
+<p><b>Causa.</b> Spring Boot 4.0.8 trae <code>tomcat-embed-core 11.0.24</code>, que tiene 4 CVE CRITICAL (evasión de autenticación y de control de acceso), y Jackson 3.1.5, con 7 CVE HIGH y MEDIUM. El job de Trivy cortó el pipeline <b>antes de que la versión vulnerable llegara a <code>develop</code></b>.</p>
+<p><b>Corrección</b> (commit <code>6c7cb4f</code>). En <code>backend/pom.xml</code> se fijaron <code>&lt;tomcat.version&gt;11.0.25&lt;/tomcat.version&gt;</code> y <code>&lt;jackson-bom.version&gt;3.1.7&lt;/jackson-bom.version&gt;</code>. La siguiente ejecución dio 0 vulnerabilidades y las pruebas siguieron pasando.</p>
+<p><b>Efecto de la caché.</b> En esa segunda ejecución, el job de frontend bajó de 1 min 14 s a 27 s porque reutilizó la caché de npm.</p>
+<p><b>Segunda falla real, ya con SonarCloud conectado.</b></p>
+<ul>
+  <li><b>Qué pasó.</b> En el release #6, el job SonarCloud del <i>push</i> a <code>develop</code> (ejecución 46195233482) terminó con <code>Organization is not allowed to access data from non main branches</code>, y eso bloqueó el merge a <code>main</code>. El mismo commit sí aprobó el quality gate en su PR.</li>
+  <li><b>Causa.</b> El plan gratuito de SonarCloud solo analiza la rama principal y los pull requests.</li>
+  <li><b>Corrección (PR #7).</b> <code>ci.yml</code> analiza solo cuando <code>pull_request || ref == main</code>. En los demás <i>push</i> deja un aviso, porque ese código ya se analiza en su PR.</li>
+</ul>
+
+<h3>3.2 SonarCloud: quality gate aprobado</h3>
+<div class="dos" style="grid-template-columns: 1.1fr 1fr;">
+  <figure style="margin-top:0"><img src="../capturas/u2/sonar.png" alt="SonarCloud"><figcaption>Figura 5. Proyecto <code>SOCIAbel_bibliotech-pc08</code>, rama <code>main</code>: quality gate <span class="ok">Passed</span>.</figcaption></figure>
+  <div>
+    <table>
+      <tr><th>Métrica (código total)</th><th class="n">Valor</th></tr>
+      <tr><td>Bugs / vulnerabilidades / code smells</td><td class="n">0 / 0 / 0</td></tr>
+      <tr><td>Fiabilidad, seguridad y mantenibilidad</td><td class="n">A / A / A</td></tr>
+      <tr><td>Security hotspots</td><td class="n">0</td></tr>
+      <tr><td>Cobertura (JaCoCo + lcov de Angular)</td><td class="n">94,8 %</td></tr>
+      <tr><td>Duplicación</td><td class="n">0,0 %</td></tr>
+      <tr><td>Líneas de código analizadas</td><td class="n">932</td></tr>
+    </table>
+    <p style="font-size:8.8pt"><b>Interpretación.</b></p>
+    <ul style="font-size:8.8pt">
+      <li>El gate <i>Sonar way</i> mide el <b>código nuevo</b>: exige calificación A en fiabilidad, seguridad y mantenibilidad, y el 100 % de los hotspots revisados.</li>
+      <li>Si el código nuevo tiene 20 líneas o más, también exige cobertura ≥ 80 % y duplicación ≤ 3 %.</li>
+      <li>La primera ejecución con el token marcó <i>FAILED</i>, porque en el primer análisis no hay línea base y el gate queda “no calculado”. El segundo análisis ya lo calculó y lo aprobó.</li>
+      <li>La cobertura de 94,8 % confirma que las pruebas de la U1 cubren tanto el backend como el frontend.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ 4. CONTENEDORES ============ -->
+<h2>4. Contenedores y Docker Compose</h2>
+<table>
+  <tr><th style="width:13%">Imagen</th><th style="width:43%">Etapa 1: compilación</th><th>Etapa 2: ejecución (lo que se publica)</th></tr>
+  <tr><td><b>Backend</b><br>174,7 MB<br>(comprimida)</td><td>
+    <ul style="margin:0">
+      <li>Base: <code>eclipse-temurin:21-jdk</code>.</li>
+      <li>Copia primero <code>mvnw</code> y <code>pom.xml</code> y corre <code>dependency:go-offline</code>. Esa capa se reutiliza mientras el pom no cambie.</li>
+      <li>Después copia <code>src/</code> y ejecuta <code>package -DskipTests</code>: las pruebas ya corrieron en el CI.</li>
+    </ul></td><td>
+    <ul style="margin:0">
+      <li>Base: <code>eclipse-temurin:21-jre</code>, con solo el <code>app.jar</code>, sin Maven ni código fuente.</li>
+      <li>Corre con el usuario <code>bibliotech</code>, sin privilegios.</li>
+      <li><code>SPRING_PROFILES_ACTIVE=prod</code>.</li>
+      <li><code>-XX:MaxRAMPercentage=75</code>, para ajustarse a los 512 MB de Render.</li>
+    </ul></td></tr>
+  <tr><td><b>Frontend</b><br>26,1 MB<br>(comprimida)</td><td>
+    <ul style="margin:0">
+      <li>Base: <code>node:22-alpine</code>.</li>
+      <li><code>npm ci</code> en su propia capa y luego <code>npm run build</code> (Angular en modo producción).</li>
+    </ul></td><td>
+    <ul style="margin:0">
+      <li>Base: <code>nginx:1.29-alpine</code>, con solo los archivos estáticos (sin Node ni <code>node_modules</code>).</li>
+      <li>Al arrancar, la plantilla <code>nginx.conf.template</code> recibe <code>PORT</code> y <code>BACKEND_URL</code>.</li>
+      <li>nginx sirve la SPA y reenvía <code>/api</code> al backend; también agrega cabeceras de seguridad.</li>
+    </ul></td></tr>
+</table>
+<div class="dos" style="grid-template-columns: 1.25fr 1fr;">
+  <table>
+    <tr><th>Servicio (Compose)</th><th>Variables</th><th>Puerto</th></tr>
+    <tr><td><code>db</code> · postgres:17-alpine</td><td><code>POSTGRES_DB</code>, <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code> (de <code>.env</code>); carga <code>database/init.sql</code>; <i>healthcheck</i> con <code>pg_isready</code></td><td>interno</td></tr>
+    <tr><td><code>backend</code> · build <code>./backend</code></td><td><code>SPRING_PROFILES_ACTIVE=prod</code>, <code>DB_HOST=db</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>; arranca cuando <code>db</code> está <i>healthy</i></td><td>8080</td></tr>
+    <tr><td><code>frontend</code> · build <code>./frontend</code></td><td><code>BACKEND_URL=http://backend:8080</code></td><td>4200→80</td></tr>
+  </table>
+  <div>
+    <p style="margin-bottom:3px"><b><code>.env.example</code></b> (lo único que se versiona; <code>.env</code> está en <code>.gitignore</code>):</p>
+<pre>POSTGRES_DB=bibliotech_db
+POSTGRES_USER=bibliotech
+POSTGRES_PASSWORD=cambia_esta_clave
+GHCR_OWNER=sociabel    # dueño de las imágenes
+VERSION=local          # o v1.0.0 para usar las publicadas</pre>
+  </div>
+</div>
+<p style="margin-bottom:2px">Salida de <code>docker compose ps</code> en el job de contenedores (ejecución 46176863784), seguida del resumen de Newman contra <code>http://localhost:4200</code>:</p>
+<pre>SERVICE    IMAGE                                        STATUS                    PORTS
+backend    ghcr.io/sociabel/bibliotech-backend:local    Up 6 seconds              0.0.0.0:8080-&gt;8080/tcp
+db         postgres:17-alpine                           Up 12 seconds (healthy)   5432/tcp
+frontend   ghcr.io/sociabel/bibliotech-frontend:local   Up 6 seconds              0.0.0.0:4200-&gt;80/tcp
+newman: requests 17 / 0 fallidos · test-scripts 17 / 0 · assertions 38 / 0 · respuesta media 23 ms</pre>
+<div class="alerta"><b>Docker en la PC de desarrollo.</b> En Windows, Docker Desktop necesita el componente <i>Plataforma de máquina virtual</i> (<code>wsl --install --no-distribution</code> como administrador y reiniciar). Mientras tanto, la prueba oficial de que <code>docker compose up -d --build</code> levanta todo es la del job <i>Contenedores</i>, que se ejecuta en cada PR.</div>
+
+<!-- ============ 5. ENTREGA ============ -->
+<h2>5. Entrega: versionado, imágenes, secretos, despliegue y estrategia</h2>
+<h3>5.1 Versionado e imágenes publicadas</h3>
+<div class="dos" style="grid-template-columns: 1fr 1.05fr;">
+  <div>
+    <p>Se usa versionado semántico con etiquetas Git <code>vMAYOR.MENOR.PARCHE</code> sobre <code>main</code>. <code>cd.yml</code> construye las dos imágenes con <code>docker/metadata-action</code> y las publica en GHCR usando el <code>GITHUB_TOKEN</code> del propio workflow:</p>
+    <table>
+      <tr><th>Evento</th><th>Etiquetas publicadas</th></tr>
+      <tr><td>Etiqueta <code>v1.0.0</code></td><td><code>v1.0.0</code>, <code>1.0.0</code>, <code>1.0</code>, <code>latest</code></td></tr>
+      <tr><td>Merge en <code>main</code></td><td><code>sha-&lt;commit&gt;</code> y <code>latest</code></td></tr>
+    </table>
+    <p>Una versión publicada no se sobrescribe, y por eso sirve para volver atrás:</p>
+<pre>docker pull ghcr.io/sociabel/bibliotech-backend:v1.0.0
+docker pull ghcr.io/sociabel/bibliotech-frontend:v1.0.0</pre>
+  </div>
+  <figure style="margin-top:0"><img src="../capturas/u2/ghcr-backend.png" alt="GHCR"><figcaption>Figura 6. Paquete público <code>bibliotech-backend</code> en GHCR. La versión <code>v1.0.0</code> (con <code>1.0.0</code>, <code>1.0</code> y <code>sha-f410852</code>) y la última integración en <code>main</code> (<code>sha-a282246</code>, <code>latest</code>). El frontend tiene las mismas etiquetas.</figcaption></figure>
+</div>
+<h3>5.2 Secretos y perfiles</h3>
+<table>
+  <tr><th style="width:27%">Dato sensible</th><th style="width:30%">Dónde vive</th><th>Quién lo usa</th></tr>
+  <tr><td><code>SONAR_TOKEN</code></td><td>GitHub Secrets</td><td>Job SonarCloud del CI</td></tr>
+  <tr><td><code>RENDER_DEPLOY_HOOK_BACKEND</code> / <code>_FRONTEND</code></td><td>GitHub Secrets</td><td>Job <i>Desplegar en Render</i> del CD. GitHub los enmascara como <code>***</code> en los logs</td></tr>
+  <tr><td><code>GITHUB_TOKEN</code></td><td>Generado por Actions en cada ejecución</td><td>Publicar en GHCR (<code>packages: write</code>)</td></tr>
+  <tr><td>Contraseña de PostgreSQL</td><td>Render la genera y la inyecta como <code>DB_PASSWORD</code>; en local va en <code>.env</code></td><td>Backend (perfil <code>prod</code>)</td></tr>
+</table>
+<p>El repositorio no contiene ningún secreto (<b>0 secretos en el repo</b>).</p>
+<p>Perfiles de Spring:</p>
+<ul>
+  <li><b><code>dev</code></b>, por defecto: PostgreSQL local y SQL visible.</li>
+  <li><b><code>prod</code></b>: toda la conexión llega por variables <code>DB_*</code>; el pool de Hikari se configura con <code>DB_POOL_SIZE</code>, no se muestran trazas de error al cliente y se cargan los datos iniciales.</li>
+  <li><b><code>test</code></b> y <b><code>e2e</code></b>: H2 en memoria para las pruebas.</li>
+</ul>
+<h3>5.3 Despliegue automático con HTTPS</h3>
+<p><code>render.yaml</code> (Blueprint) crea tres recursos:</p>
+<ul>
+  <li>la base de datos PostgreSQL,</li>
+  <li>la API (<code>bibliotech-sociabel-api</code>, con health check en <code>/api/libros</code>),</li>
+  <li>el frontend (<code>bibliotech-sociabel</code>, con <code>BACKEND_URL</code> apuntando a la API por HTTPS).</li>
+</ul>
+<p>Después de cada merge en <code>main</code>, el job <i>Desplegar en Render</i> hace tres cosas:</p>
+<ol style="margin:0 0 6px;padding-left:17px">
+  <li>Llama a los dos <i>deploy hooks</i> con la imagen exacta, por ejemplo <code>imgURL=ghcr.io/sociabel/bibliotech-backend:sha-…</code>.</li>
+  <li>Espera a que el sistema responda.</li>
+  <li>Verifica que <code>https://bibliotech-sociabel.onrender.com/api/libros</code> devuelva libros. Esa ruta pasa por nginx y llega al backend, así que comprueba que <b>el frontend consume al backend desplegado</b>.</li>
+</ol>
+<figure><img src="../capturas/u2/cd-automatico.png" alt="CD automático" style="width:86%"><figcaption>Figura 7. Despliegue automático tras integrar el PR #6 en <code>main</code> (ejecución 46195928455, 4 min 38 s): CI completo → publicar las 2 imágenes → <i>Desplegar en Render</i>, con su URL pública.</figcaption></figure>
+<div class="dos">
+  <figure><img src="../capturas/u2/render-eventos.png" alt="Render"><figcaption>Figura 8. Eventos de la API en Render. Despliegue en vivo de <code>sha-a282246</code> (automático) y de <code>v1.0.0</code>, ambos <i>Triggered via Deploy Hook</i>, con el botón <b>Rollback</b>.</figcaption></figure>
+  <figure><img src="../capturas/u2/app-catalogo.png" alt="BiblioTech en producción"><figcaption>Figura 9. <code>https://bibliotech-sociabel.onrender.com</code>: catálogo cargado desde PostgreSQL a través de la API. Certificado de Google Trust Services, TLS 1.3.</figcaption></figure>
+</div>
+<h3>5.4 Estrategia de entrega elegida: blue-green</h3>
+<p>Se descartaron las otras dos estrategias:</p>
+<ul>
+  <li><b>Rolling</b> no aporta nada aquí: cada servicio tiene <b>una sola instancia</b>, así que no hay réplicas que reemplazar de a poco.</li>
+  <li><b>Canary</b> no es viable: Render no reparte un porcentaje del tráfico, y con el volumen de una biblioteca el canario no daría datos significativos.</li>
+</ul>
+<p>Con <b>blue-green</b>, Render levanta la versión nueva (<i>green</i>) al lado de la actual (<i>blue</i>). Solo cambia el tráfico cuando <code>/api/libros</code> responde; si <i>green</i> no arranca, <i>blue</i> sigue atendiendo. Así no se corta el servicio y se puede volver atrás rápido, sin infraestructura extra.</p>
+<table>
+  <tr><th style="width:30%">Situación</th><th>Rollback</th><th class="n" style="width:11%">Tiempo</th></tr>
+  <tr><td>La versión nueva no pasa el health check</td><td>Automático: Render no cambia el tráfico</td><td class="n">0</td></tr>
+  <tr><td>La versión nueva arranca pero falla en lo funcional</td><td>Actions → <b>CD</b> → <i>Run workflow</i> con <code>version=v1.0.0</code>. Vuelve a desplegar una imagen ya publicada, sin recompilar. Se probó con la ejecución 46194188753: el run tardó 12 s y Render, unos 2 min (evento <code>v1.0.0</code> de la Figura 8).</td><td class="n">≈ 2–3 min</td></tr>
+  <tr><td>Alternativa manual</td><td>Botón <b>Rollback</b> en los eventos de Render (Figura 8)</td><td class="n">≈ 1–2 min</td></tr>
+  <tr><td>Corrección definitiva</td><td>Rama <code>hotfix/*</code> desde <code>main</code>, PR y etiqueta <code>v1.0.1</code></td><td class="n">según el caso</td></tr>
+</table>
+<p style="font-size:8.8pt"><b>Condición para que el rollback sea seguro.</b> <i>Blue</i> y <i>green</i> comparten la misma base de datos, así que los cambios de esquema deben ser compatibles hacia atrás: solo agregar columnas o tablas, nunca renombrar ni borrar en la misma versión.</p>
+
+<!-- ============ 6. RENDIMIENTO Y SEGURIDAD ============ -->
+<h2>6. Rendimiento y seguridad</h2>
+<h3>6.1 JMeter (<code>performance/bibliotech-carga.jmx</code>)</h3>
+<p><b>Escenario.</b></p>
+<ul>
+  <li><b>50 usuarios concurrentes</b> (rampa de 10 s) × 20 iteraciones.</li>
+  <li>Cada iteración hace: <code>GET /api/libros</code> → <code>POST /api/estudiantes</code> → <b><code>POST /api/prestamos</code></b> → <code>PUT …/devolucion</code>.</li>
+  <li>Antes de empezar se crea un libro con 100 000 ejemplares. Como cada préstamo se devuelve, al final el stock debe volver <b>exactamente</b> a 100 000.</li>
+  <li>Aserciones: códigos 200/201 en cada petición y el stock final.</li>
+  <li>El job falla si el error supera el 1 %.</li>
+</ul>
+<table>
+  <tr><th>Endpoint (ejecución 46176290540)</th><th class="n">Muestras</th><th class="n">Promedio</th><th class="n">Mediana</th><th class="n">p90</th><th class="n">p95</th><th class="n">Máx.</th><th class="n">% error</th><th class="n">Req/s</th></tr>
+  <tr><td><b>GET /api/libros</b></td><td class="n">1000</td><td class="n">3,5 ms</td><td class="n">2 ms</td><td class="n">7,9 ms</td><td class="n">9 ms</td><td class="n">20 ms</td><td class="n ok">0,00 %</td><td class="n">100,3</td></tr>
+  <tr><td>POST /api/estudiantes</td><td class="n">1000</td><td class="n">4,6 ms</td><td class="n">3 ms</td><td class="n">9 ms</td><td class="n">13 ms</td><td class="n">37 ms</td><td class="n ok">0,00 %</td><td class="n">100,5</td></tr>
+  <tr><td><b>POST /api/prestamos</b></td><td class="n">1000</td><td class="n">9,3 ms</td><td class="n">4 ms</td><td class="n">24 ms</td><td class="n">29 ms</td><td class="n">83 ms</td><td class="n ok">0,00 %</td><td class="n">100,6</td></tr>
+  <tr><td>PUT /api/prestamos/{id}/devolucion</td><td class="n">1000</td><td class="n">8,9 ms</td><td class="n">4 ms</td><td class="n">23 ms</td><td class="n">28 ms</td><td class="n">49 ms</td><td class="n ok">0,00 %</td><td class="n">101,5</td></tr>
+  <tr><td>Verificación de stock final</td><td class="n">1</td><td colspan="5">esperado 100 000 · obtenido <b>100 000</b></td><td class="n ok">0,00 %</td><td class="n">—</td></tr>
+</table>
+<figure><img src="../capturas/u2/jmeter-dashboard.png" alt="JMeter" style="width:88%"><figcaption>Figura 10. Reporte HTML de JMeter (artefacto <code>jmeter-resultados</code>): 4002 peticiones, 0 fallos, 392 transacciones por segundo.</figcaption></figure>
+<p><b>Hallazgo y acción.</b></p>
+<ul>
+  <li><b>Qué pasó.</b> En la ejecución anterior (46175928175) todas las respuestas HTTP fueron correctas, pero el stock terminó en <b>99 953</b>: se perdieron 47 actualizaciones. Dos peticiones leían el mismo stock y la segunda sobrescribía a la primera (<i>lost update</i>), un defecto que las pruebas de un solo usuario no podían ver.</li>
+  <li><b>Corrección.</b> Las dos consultas que modifican el stock usan <code>@Lock(PESSIMISTIC_WRITE)</code>, que en PostgreSQL es <code>SELECT … FOR UPDATE</code>.</li>
+  <li><b>Regresión.</b> Se agregó la prueba <code>concurrenciaNoPierdeEjemplares</code> (10 hilos × 20 préstamos).</li>
+  <li><b>Costo.</b> El p95 de los préstamos subió de 20 a 29 ms, muy por debajo de un objetivo de 500 ms.</li>
+</ul>
+<h3>6.2 Escaneo de dependencias del backend (Trivy · OWASP A06:2021)</h3>
+<table>
+  <tr><th>Dependencia</th><th>Hallazgos</th><th>Riesgo para BiblioTech</th><th>Acción</th><th>Después</th></tr>
+  <tr><td>tomcat-embed-core 11.0.24</td><td class="mal">4 CRITICAL</td><td>Evasión de control de acceso y de autenticación (FORM/DIGEST), y validación débil en HTTP/2</td><td><code>tomcat.version</code> = 11.0.25</td><td class="ok">0</td></tr>
+  <tr><td>jackson-core 3.1.5</td><td>2 HIGH</td><td>Denegación de servicio con JSON mal formado (la API recibe JSON)</td><td><code>jackson-bom.version</code> = 3.1.7</td><td class="ok">0</td></tr>
+  <tr><td>jackson-databind 3.1.5</td><td>3 HIGH · 2 MEDIUM</td><td>Denegación de servicio al deserializar, <i>path traversal</i> por validación de tipos incompleta</td><td>Ídem (3.1.7)</td><td class="ok">0</td></tr>
+</table>
+<p>El detalle de los 11 CVE, con una acción para cada uno, está en <code>docs/seguridad/escaneo-dependencias.md</code>.</p>
+<p><b>Medidas para que no se repita.</b></p>
+<ul>
+  <li>El escaneo corre en cada <i>push</i> y PR y bloquea los CRITICAL.</li>
+  <li>Las imágenes corren sin privilegios y sin herramientas de compilación.</li>
+  <li>Las dos propiedades del pom se quitarán cuando Spring Boot traiga esas versiones.</li>
+</ul>
+
+</body>
+</html>
