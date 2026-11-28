@@ -1,1 +1,97 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos compartidos por las dos pantallas de BiblioTech */
+body {
+  margin: 0;
+  background: #f4f6f9;
+  font-family: Arial, sans-serif;
+  color: #222;
+}
+
+.tarjeta {
+  max-width: 820px;
+  margin: 24px auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.tarjeta h2 {
+  margin-top: 0;
+  color: #173b67;
+}
+
+.campo {
+  margin-bottom: 14px;
+}
+
+.campo label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.error-campo {
+  color: #a71d2a;
+}
+
+button {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 5px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  background: #1769aa;
+}
+
+.btn-primario {
+  background: #218838;
+}
+
+.resultado {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 5px;
+}
+
+.correcto {
+  background: #d4edda;
+  color: #155724;
+}
+
+.error {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #e3e6ea;
+}
+
+.estado {
+  font-weight: bold;
+  color: #155724;
+}
+
+.estado.no-disponible {
+  color: #a71d2a;
+}

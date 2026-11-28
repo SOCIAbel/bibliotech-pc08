@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe · Estrategia integral de pruebas · BiblioTech</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 14mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; line-height: 1.38; color: #1d2733; margin: 0; }
+  h1 { font-size: 17pt; color: #173b67; margin: 0 0 6px; }
+  h2 { font-size: 13.5pt; color: #173b67; border-bottom: 2px solid #173b67; padding-bottom: 3px; margin: 0 0 8px; }
+  h3 { font-size: 11pt; color: #173b67; margin: 12px 0 5px; }
+  p { margin: 0 0 7px; }
+  .pagina { page-break-after: always; }
+  .pagina:last-child { page-break-after: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 4px 0 9px; font-size: 9pt; }
+  th { background: #173b67; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+  td { border-bottom: 1px solid #d5dbe3; padding: 3.5px 6px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; }
+  pre { background: #f3f5f8; border-left: 3px solid #173b67; padding: 6px 8px; margin: 4px 0 8px; white-space: pre; line-height: 1.3; }
+  figure { margin: 4px 0 9px; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid #ccd3dc; }
+  figcaption { font-size: 8.4pt; color: #555; margin-top: 2px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .nota { background: #eef4fb; border-left: 3px solid #1769aa; padding: 6px 9px; font-size: 9.2pt; margin: 6px 0 9px; }
+  .ok { color: #1e7b34; font-weight: bold; }
+  .portada { height: 262mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; padding: 18mm 8mm 6mm; }
+  .portada .inst { font-size: 15pt; font-weight: bold; color: #173b67; letter-spacing: .5px; }
+  .portada .sub { font-size: 11.5pt; margin-top: 4px; }
+  .portada .titulo { font-size: 24pt; font-weight: bold; color: #173b67; margin: 10px 0; line-height: 1.2; }
+  .portada .producto { font-size: 12pt; color: #444; }
+  .portada table { width: 78%; margin: 0 auto; font-size: 10.5pt; }
+  .portada td { border-bottom: 1px solid #d5dbe3; text-align: left; padding: 6px 8px; background: none !important; }
+  .portada td:first-child { font-weight: bold; color: #173b67; width: 34%; }
+  .chip { display: inline-block; background: #173b67; color: #fff; border-radius: 3px; padding: 0 5px; font-size: 8.5pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="pagina portada">
+  <div>
+    <div class="inst">UNIVERSIDAD PERUANA UNIÓN</div>
+    <div class="sub">Facultad de Ingeniería y Arquitectura</div>
+    <div class="sub">E.P. Ingeniería de Sistemas</div>
+  </div>
+  <div>
+    <div class="producto">PRODUCTO ACADÉMICO · UNIDAD 1</div>
+    <div class="titulo">Estrategia integral de pruebas<br>del software BiblioTech</div>
+    <div class="producto">Pruebas unitarias, camino básico, Mockito, JaCoCo, Spring Boot Test,<br>Angular, Cypress y Postman/Newman</div>
+  </div>
+  <table>
+    <tr><td>Curso</td><td>Pruebas y Despliegue de Software</td></tr>
+    <tr><td>Docente</td><td>_____________________________</td></tr>
+    <tr><td>Integrantes</td><td>_____________________________<br>_____________________________<br>_____________________________</td></tr>
+    <tr><td>Repositorio</td><td><a href="https://github.com/notbutter17/bibliotech-pc08">https://github.com/notbutter17/bibliotech-pc08</a></td></tr>
+    <tr><td>Fecha</td><td>Noviembre de 2026</td></tr>
+  </table>
+  <div class="sub" style="font-size:9.5pt;color:#666">Lima – Perú</div>
+</section>
+
+<!-- ============ 1. ESTRATEGIA ============ -->
+<section class="pagina">
+  <h2>1. Estrategia de pruebas: la pirámide de BiblioTech</h2>
+  <p>BiblioTech registra libros (RN-01), estudiantes (RN-02), préstamos (RN-03) y devoluciones (RN-04). Las pruebas se diseñaron a partir de esas cuatro reglas y se distribuyeron siguiendo la pirámide de pruebas: <b>muchas pruebas rápidas y aisladas en la base</b>, menos pruebas de integración en el medio y <b>pocas pruebas extremo a extremo</b> en la cima, porque son las más lentas y frágiles. En total hay <b>74 pruebas automatizadas</b> (34 + 13 + 20 + 7), más una colección de <b>17 requests de API con 38 aserciones</b>.</p>
+
+  <div class="dos" style="grid-template-columns: 1.05fr 1fr; gap: 14px;">
+    <figure style="margin-top:0">
+      <svg viewBox="0 0 420 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+        <polygon points="170,10 250,10 275,70 145,70" fill="#a71d2a"/>
+        <text x="210" y="36" text-anchor="middle" fill="#fff" font-weight="bold">E2E · Cypress</text>
+        <text x="210" y="52" text-anchor="middle" fill="#fff">7 pruebas (3 flujos)</text>
+        <polygon points="145,74 275,74 300,134 120,134" fill="#d9822b"/>
+        <text x="210" y="100" text-anchor="middle" fill="#fff" font-weight="bold">API · Postman/Newman</text>
+        <text x="210" y="116" text-anchor="middle" fill="#fff">17 requests · 38 aserciones</text>
+        <polygon points="120,138 300,138 328,204 92,204" fill="#1769aa"/>
+        <text x="210" y="160" text-anchor="middle" fill="#fff" font-weight="bold">Integración</text>
+        <text x="210" y="176" text-anchor="middle" fill="#fff">13 backend (MockMvc, SpringBootTest)</text>
+        <text x="210" y="192" text-anchor="middle" fill="#fff">20 Angular (TestBed + HTTP mock)</text>
+        <polygon points="92,208 328,208 360,290 60,290" fill="#1e7b34"/>
+        <text x="210" y="234" text-anchor="middle" fill="#fff" font-weight="bold">Unitarias · JUnit 5 + Mockito</text>
+        <text x="210" y="252" text-anchor="middle" fill="#fff">18 RN-01/RN-02 (CP01–CP06 + bordes)</text>
+        <text x="210" y="268" text-anchor="middle" fill="#fff">8 camino básico · 8 Mockito</text>
+        <text x="210" y="284" text-anchor="middle" fill="#fff" font-weight="bold">34 pruebas</text>
+      </svg>
+      <figcaption>Figura 1. Pirámide de pruebas de BiblioTech (cantidad real por nivel).</figcaption>
+    </figure>
+    <div>
+      <h3 style="margin-top:0">Por qué esta distribución</h3>
+      <p><b>Base (34).</b> Las reglas RN-01 a RN-04 viven en los servicios; probarlas con JUnit 5 y repositorios simulados cuesta milisegundos y cubre todas las ramas (casos válidos, inválidos y de borde). Aquí se concentra el mayor número de pruebas.</p>
+      <p><b>Medio (33).</b> Verifica que las piezas encajan: el controlador traduce excepciones a 400/404/409 (<code>@WebMvcTest</code>), el flujo completo actualiza la base de datos H2 (<code>@SpringBootTest</code>) y las pantallas Angular llaman a la API correcta (<code>HttpTestingController</code>).</p>
+      <p><b>Cima (24).</b> Newman valida el contrato HTTP con el backend real y Cypress recorre los 3 flujos críticos del usuario. Son pocas porque requieren la aplicación levantada y son las más lentas (≈ 13 s frente a 0,3 s de la base).</p>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Nivel</th><th>Herramienta</th><th>Qué se prueba en BiblioTech</th><th>Mínimo</th><th>Hechas</th></tr>
+    <tr><td>Unitarias</td><td>JUnit 5 (AAA, @ParameterizedTest)</td><td>RN-01 y RN-02: CP01–CP06 de la Sesión 1 + bordes (0 y 1 ejemplares, ISBN con espacios)</td><td>5</td><td><b>18</b></td></tr>
+    <tr><td>Camino básico</td><td>JUnit 5</td><td><code>registrarPrestamo()</code> V(G)=5 y <code>devolverLibro()</code> V(G)=3, un caso por camino</td><td>2 métodos</td><td><b>2 métodos · 8</b></td></tr>
+    <tr><td>Mockito</td><td>@Mock, @InjectMocks, verify, never()</td><td>PrestamoService: éxito con <code>verify(save)</code>, rechazos con <code>verify(never())</code></td><td>4</td><td><b>8</b></td></tr>
+    <tr><td>Cobertura</td><td>JaCoCo 0.8.14 + regla <code>check</code></td><td>Reporte por paquete, clase y método; el build falla si baja del 80 %</td><td>80 %</td><td><b>91,8 % líneas · 100 % ramas</b></td></tr>
+    <tr><td>Controlador</td><td>@WebMvcTest + MockMvc</td><td>/api/libros: lista 200, registro 201, inválido 400, duplicado 409, no encontrado 404</td><td>2</td><td><b>5</b></td></tr>
+    <tr><td>Integración</td><td>@SpringBootTest + H2 (perfil test)</td><td>Préstamo baja ejemplar, sin ejemplares se rechaza, devolver restituye, máximo 3, 404</td><td>2</td><td><b>8</b></td></tr>
+    <tr><td>Angular</td><td>TestBed + HttpTestingController (Vitest)</td><td>Lista, validaciones (ISBN obligatorio, ejemplares ≥ 0), LibroService GET/POST, préstamo/devolución</td><td>4</td><td><b>20</b></td></tr>
+    <tr><td>E2E</td><td>Cypress 16</td><td>Flujo 1 registrar libro, Flujo 2 registrar estudiante, Flujo 3 prestar y ver bajar ejemplares</td><td>2</td><td><b>7</b></td></tr>
+    <tr><td>API</td><td>Postman / Newman</td><td>Libros, estudiantes y préstamos con casos de error; tests de estado y de cuerpo</td><td>8</td><td><b>17</b></td></tr>
+  </table>
+  <div class="nota"><b>Datos controlados.</b> Ninguna prueba depende de datos cargados a mano: las unitarias usan objetos en memoria, las de integración crean su escenario en <code>@BeforeEach</code> sobre H2, y Cypress/Newman generan ISBN y DNI únicos en cada ejecución, por lo que se pueden repetir sin limpiar la base.</div>
+</section>
+
+<!-- ============ 2. CAMINO BÁSICO ============ -->
+<section class="pagina">
+  <h2>2. Método del camino básico</h2>
+  <h3>2.1 registrarPrestamo() — RN-03</h3>
+  <div class="dos" style="grid-template-columns: 1.08fr 1fr;">
+    <pre>Libro libro = libroRepository.findById(libroId)
+                             .orElse(null);           // 1
+if (libro == null)                            // D1 · 1
+  throw new RecursoNoEncontradoException(...);  //   2
+if (libro.getEjemplaresDisponibles() &lt;= 0)    // D2 · 3
+  throw new ReglaNegocioException(...);         //   4
+Estudiante est = estudianteRepository
+   .findById(estudianteId)
+   .filter(Estudiante::esActivo).orElse(null);
+if (est == null)                              // D3 · 5
+  throw new ReglaNegocioException(...);         //   6
+long activos = prestamoRepository
+   .countByEstudianteIdAndEstado(id, ACTIVO);
+if (activos &gt;= 3)                             // D4 · 7
+  throw new ReglaNegocioException(...);         //   8
+libro.setEjemplaresDisponibles(ejemplares - 1); //   9
+libroRepository.save(libro);
+return prestamoRepository.save(nuevoPrestamo);  // → 10</pre>
+    <figure style="margin:0">
+      <img src="../grafos/grafo-registrarPrestamo.svg" alt="Grafo de flujo de registrarPrestamo">
+      <figcaption>Figura 2. Grafo de flujo de registrarPrestamo().</figcaption>
+    </figure>
+  </div>
+  <p><b>Complejidad ciclomática:</b> V(G) = A − N + 2 = 13 − 10 + 2 = <b>5</b>; comprobación por nodos predicado: 4 decisiones (D1–D4) + 1 = <b>5</b>; y por regiones del grafo: 4 internas + 1 externa = <b>5</b>. Por lo tanto hay 5 caminos independientes y 5 casos JUnit (<code>RegistrarPrestamoCaminoBasicoTest</code>).</p>
+  <table>
+    <tr><th>Camino</th><th>Recorrido</th><th>Datos de entrada</th><th>Resultado esperado</th><th>Caso JUnit</th><th>Res.</th></tr>
+    <tr><td>C1</td><td>1-2-10</td><td>libro inexistente</td><td>404 “El libro no existe”</td><td>c1_libroNoExiste</td><td class="ok">✔</td></tr>
+    <tr><td>C2</td><td>1-3-4-10</td><td>libro con 0 ejemplares</td><td>409 sin ejemplares</td><td>c2_sinEjemplares</td><td class="ok">✔</td></tr>
+    <tr><td>C3</td><td>1-3-5-6-10</td><td>estudiante INACTIVO</td><td>409 no está ACTIVO</td><td>c3_estudianteInactivo</td><td class="ok">✔</td></tr>
+    <tr><td>C4</td><td>1-3-5-7-8-10</td><td>estudiante con 3 préstamos activos</td><td>409 ya tiene 3 préstamos</td><td>c4_tresPrestamosActivos</td><td class="ok">✔</td></tr>
+    <tr><td>C5</td><td>1-3-5-7-9-10</td><td>libro con 2 ej., estudiante ACTIVO con 2 préstamos</td><td>préstamo ACTIVO, queda 1 ejemplar</td><td>c5_prestamoExitoso</td><td class="ok">✔</td></tr>
+  </table>
+
+  <h3>2.2 devolverLibro() — RN-04</h3>
+  <p>De la regla “el préstamo debe existir y estar ACTIVO” se derivan dos decisiones: <b>D1</b> ¿el préstamo existe? y <b>D2</b> ¿está ACTIVO?</p>
+  <div class="dos" style="grid-template-columns: 1.08fr 1fr;">
+    <pre>Prestamo p = prestamoRepository.findById(id)
+                                .orElse(null);       // 1
+if (p == null)                                // D1 · 1
+  throw new RecursoNoEncontradoException(...);  //   2
+if (!ACTIVO.equals(p.getEstado()))            // D2 · 3
+  throw new ReglaNegocioException(...);         //   4
+Libro libro = p.getLibro();                     //   5
+libro.setEjemplaresDisponibles(ejemplares + 1);
+libroRepository.save(libro);
+p.setEstado(DEVUELTO);
+return prestamoRepository.save(p);              // → 6</pre>
+    <figure style="margin:0">
+      <img src="../grafos/grafo-devolverLibro.svg" alt="Grafo de flujo de devolverLibro" style="max-height:150px">
+      <figcaption>Figura 3. Grafo de flujo de devolverLibro().</figcaption>
+    </figure>
+  </div>
+  <p><b>V(G)</b> = 7 − 6 + 2 = <b>3</b> = 2 decisiones + 1. Casos en <code>DevolverLibroCaminoBasicoTest</code>:</p>
+  <table>
+    <tr><th>Camino</th><th>Recorrido</th><th>Datos de entrada</th><th>Resultado esperado</th><th>Caso JUnit</th><th>Res.</th></tr>
+    <tr><td>C1</td><td>1-2-6</td><td>préstamo 99 inexistente</td><td>404 “El préstamo no existe”</td><td>c1_prestamoNoExiste</td><td class="ok">✔</td></tr>
+    <tr><td>C2</td><td>1-3-4-6</td><td>préstamo DEVUELTO</td><td>409 “ya fue devuelto”</td><td>c2_prestamoYaDevuelto</td><td class="ok">✔</td></tr>
+    <tr><td>C3</td><td>1-3-5-6</td><td>préstamo ACTIVO, libro con 0 ej.</td><td>DEVUELTO; libro con 1 ej. y DISPONIBLE</td><td>c3_devolucionExitosa</td><td class="ok">✔</td></tr>
+  </table>
+</section>
+
+<!-- ============ 3. RESULTADOS ============ -->
+<section class="pagina">
+  <h2>3. Resultados por nivel</h2>
+  <table>
+    <tr><th>Nivel</th><th>Comando</th><th>Herramienta</th><th>Pruebas</th><th>Resultado</th><th>Evidencia</th></tr>
+    <tr><td>Unitarias + camino básico + Mockito</td><td><code>mvn test</code></td><td>JUnit 5, Mockito</td><td>34</td><td class="ok">34/34 ✔</td><td>Fig. 4</td></tr>
+    <tr><td>Controlador + integración + cobertura</td><td><code>mvn verify</code></td><td>MockMvc, Spring Boot Test, JaCoCo</td><td>13</td><td class="ok">13/13 ✔ · umbral 80 % ✔</td><td>Fig. 5, 11</td></tr>
+    <tr><td>Angular</td><td><code>ng test --watch=false</code></td><td>TestBed, HttpTestingController, Vitest</td><td>20</td><td class="ok">20/20 ✔ · 99 % líneas</td><td>Fig. 6</td></tr>
+    <tr><td>API</td><td><code>newman run postman/coleccion.json</code></td><td>Postman/Newman</td><td>17 req. · 38 aserc.</td><td class="ok">0 fallos ✔</td><td>Fig. 7</td></tr>
+    <tr><td>E2E</td><td><code>npx cypress run</code></td><td>Cypress 16</td><td>7 (3 flujos)</td><td class="ok">7/7 ✔</td><td>Fig. 8–10</td></tr>
+  </table>
+  <figure><img src="../capturas/consola-mvn-test.png" style="width:86%"><figcaption>Figura 4. <code>mvn test</code>: 34 pruebas unitarias, de camino básico y Mockito en verde.</figcaption></figure>
+  <figure><img src="../capturas/consola-mvn-verify.png" style="width:86%"><figcaption>Figura 5. <code>mvn verify</code>: 13 pruebas de integración en verde y regla JaCoCo del 80 % cumplida.</figcaption></figure>
+  <div class="dos">
+    <figure><img src="../capturas/consola-ng-test.png"><figcaption>Figura 6. Pruebas Angular: 5 archivos, 20 pruebas, cobertura v8.</figcaption></figure>
+    <figure><img src="../capturas/consola-newman.png"><figcaption>Figura 7. Newman: 17 requests y 38 aserciones sin fallos.</figcaption></figure>
+  </div>
+</section>
+
+<section class="pagina">
+  <figure><img src="../capturas/consola-cypress.png" style="width:84%"><figcaption>Figura 8. Cypress: los tres flujos en verde (7 pruebas).</figcaption></figure>
+  <div class="dos">
+    <figure><img src="../capturas/flujo1-libro-registrado.png"><figcaption>Figura 9a. Flujo 1: libro registrado y visible en el catálogo.</figcaption></figure>
+    <figure><img src="../capturas/flujo1-validaciones.png"><figcaption>Figura 9b. Flujo 1: errores por ISBN faltante y ejemplares negativos.</figcaption></figure>
+    <figure><img src="../capturas/flujo3-prestamo-registrado.png"><figcaption>Figura 10a. Flujo 3: préstamo registrado, “Quedan 2 ejemplares”.</figcaption></figure>
+    <figure><img src="../capturas/flujo3-catalogo-ejemplar-menos.png"><figcaption>Figura 10b. Flujo 3: el catálogo muestra el ejemplar menos.</figcaption></figure>
+    <figure><img src="../capturas/flujo2-estudiante-registrado.png"><figcaption>Figura 10c. Flujo 2: estudiante registrado como ACTIVO.</figcaption></figure>
+    <figure><img src="../capturas/flujo3-rechazo-sin-ejemplares.png"><figcaption>Figura 10d. RN-03: rechazo por libro sin ejemplares.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ 4. COBERTURA ============ -->
+<section class="pagina">
+  <h2>4. Cobertura (JaCoCo)</h2>
+  <p>JaCoCo instrumenta tanto <code>mvn test</code> como <code>mvn verify</code>; el reporte queda en <code>backend/target/site/jacoco/index.html</code> y la regla <code>jacoco:check</code> hace fallar el build si la cobertura de líneas o de ramas baja del 80 %. Se excluye solo la clase <code>main</code> de Spring Boot.</p>
+  <figure><img src="../capturas/jacoco-final.png" style="width:92%"><figcaption>Figura 11. Reporte final por paquete: 94 % de instrucciones, 100 % de ramas (38/38), 91,8 % de líneas (157/171).</figcaption></figure>
+  <h3>Cómo se mejoró</h3>
+  <p>La primera medición se hizo solo con las pruebas unitarias y de Mockito: <b>69 %</b> de instrucciones. Los paquetes <code>controller</code> y <code>dto</code> estaban en <b>0 %</b> y <code>exception</code> en 30 %, porque el manejador de errores (<code>ManejadorErrores</code>) nunca se ejecutaba. Con eso se decidió agregar <code>LibroControllerIT</code> (@WebMvcTest) para los códigos 200/201/400/404/409, y <code>PrestamoFlujoIT</code> (@SpringBootTest) para recorrer préstamos, estudiantes y devoluciones contra la base H2. Así se pasó de 69 % a <b>94 %</b>, con controladores, excepciones y servicios al 100 %.</p>
+  <figure><img src="../capturas/jacoco-base.png" style="width:92%"><figcaption>Figura 12. Medición inicial (solo unitarias + Mockito): 69 %, controladores en 0 %.</figcaption></figure>
+  <h3>Clases con menor cobertura y análisis de lo no cubierto</h3>
+  <div class="dos">
+    <figure><img src="../capturas/jacoco-model.png"><figcaption>Figura 13. Paquete model.</figcaption></figure>
+    <figure><img src="../capturas/jacoco-service.png"><figcaption>Figura 14. Paquete service.</figcaption></figure>
+  </div>
+  <table>
+    <tr><th>Clase</th><th>Cobertura (instr.)</th><th>Qué no se cubre</th><th>Decisión</th></tr>
+    <tr><td>Prestamo</td><td>69 %</td><td>4 setters (<code>setId</code>, <code>setEstudiante</code>, <code>setLibro</code>, <code>setFechaPrestamo</code>). JPA usa acceso por campo y el código crea préstamos por constructor.</td><td>Sin lógica: no se escriben pruebas solo para subir el número.</td></tr>
+    <tr><td>Libro</td><td>86 %</td><td><code>setTitulo</code> y <code>setAutor</code> (Jackson y JPA asignan por campo/constructor).</td><td>Igual que el anterior. El método con lógica, <code>getEstado()</code>, está al 100 % (ambas ramas).</td></tr>
+    <tr><td>LibroService</td><td>90 %</td><td>La lambda de <code>buscarPorId</code> que lanza 404: en <code>@WebMvcTest</code> el servicio está simulado.</td><td>Riesgo bajo; el 404 sí se prueba en el controlador y en Newman (request 06).</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5. HALLAZGOS ============ -->
+<section class="pagina">
+  <h2>5. Hallazgos</h2>
+  <p>Estos defectos y riesgos aparecieron al diseñar y ejecutar las pruebas sobre el proyecto base de la Sesión 1. Cada uno se corrigió y quedó cubierto por una prueba que lo vigila.</p>
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:30%">Defecto o riesgo detectado</th><th style="width:20%">Cómo se detectó</th><th>Corrección</th></tr>
+    <tr><td>H1</td><td><b>Los rechazos respondían HTTP 500.</b> El servicio base lanzaba <code>RuntimeException("Libro no existe")</code> y no había manejador, así que un libro inexistente o un préstamo no autorizado llegaba al cliente como error interno, y el registro respondía 200 en vez de 201.</td><td>Al escribir las expectativas de <code>@WebMvcTest</code> y de Newman según el contrato de la API (sección 2.4 de la consigna: 201/400/404), el código base no podía cumplirlas.</td><td>Se crearon <code>DatosInvalidosException</code> (400), <code>RecursoNoEncontradoException</code> (404) y <code>ReglaNegocioException</code> (409), y un <code>@RestControllerAdvice</code> que responde <code>{"mensaje": ...}</code>. Los POST devuelven 201.</td></tr>
+    <tr><td>H2</td><td><b>El orden de las decisiones de RN-03 no coincidía con la regla.</b> El código base validaba primero al estudiante y al final el libro, y además repetía las consultas a la base: <code>findById</code> dos veces por préstamo, con <code>orElseThrow</code> que escondía ramas.</td><td>Al dibujar el grafo de flujo para el camino básico, el código daba más nodos predicado que las 4 decisiones de la regla y no coincidía con D1→D4.</td><td><code>registrarPrestamo()</code> se reescribió con D1–D4 en orden y una consulta por entidad. V(G)=5 coincide con el grafo, y hay un caso JUnit por camino.</td></tr>
+    <tr><td>H3</td><td><b>Había un estado de estudiante fuera del modelo.</b> El script de datos usaba <code>SUSPENDIDO</code> y la comparación era <code>equalsIgnoreCase</code>, pero la regla solo define ACTIVO/INACTIVO.</td><td>El caso C3 del camino básico (estudiante INACTIVO) y la revisión de los datos de prueba.</td><td>Se usan constantes <code>ACTIVO</code>/<code>INACTIVO</code> y <code>Estudiante.esActivo()</code>, y los datos iniciales pasaron a <code>INACTIVO</code>. RN-02 fuerza el estado ACTIVO al registrar, aunque el cliente envíe otro.</td></tr>
+    <tr><td>H4</td><td><b>Riesgo: la unicidad del ISBN se podía eludir con espacios.</b> Sin normalizar, <code>" 978-5 "</code> y <code>"978-5"</code> serían ISBN distintos, y un ISBN formado solo por espacios pasaría la validación de “obligatorio”.</td><td>Casos de borde de <code>RegistrarLibroTest</code> (CP02 con <code>"   "</code> y <code>borde_unEjemplar</code>).</td><td>La validación usa <code>isBlank()</code> (no solo <code>null</code>/vacío), el ISBN y el DNI se guardan con <code>trim()</code> y hay una restricción <code>UNIQUE</code> en la base de datos como segunda barrera.</td></tr>
+    <tr><td>H5</td><td><b>Riesgo de herramientas:</b> Cypress 16 eliminó <code>Cypress.env()</code> (la primera corrida falló 4 de 7 pruebas), y el builder de pruebas de Angular 22 ya no acepta <code>--code-coverage</code>, que pasó a llamarse <code>--coverage</code>.</td><td>Ejecución real de <code>npx cypress run</code> y de <code>ng test</code>.</td><td>La URL de la API de Cypress se volvió una constante y la cobertura de Angular se activó por defecto en <code>angular.json</code>, de modo que <code>ng test --watch=false</code> ya genera el reporte. Ambos cambios están documentados en el README.</td></tr>
+  </table>
+
+  <h3>Conclusiones</h3>
+  <p>La pirámide guio las decisiones: las reglas de negocio se protegen sobre todo en la base, que es rápida, completa y cubre el 100 % de las ramas de los servicios. La integración comprueba el contrato HTTP y la persistencia, y la cima confirma con pocas pruebas que el usuario puede completar los flujos reales. El camino básico sirvió además para alinear el código con la regla RN-03 (H2), y la medición de cobertura mostró qué capa faltaba probar: los controladores estaban en 0 % y ahora están en 100 %.</p>
+  <div class="nota"><b>Cómo reproducir:</b> <code>mvn test</code> y <code>mvn verify</code> en <code>backend/</code>; <code>ng test --watch=false</code> en <code>frontend/</code>. Con el backend (<code>mvn spring-boot:run -Dspring-boot.run.profiles=e2e</code>) y el frontend (<code>npm start</code>) levantados: <code>npx cypress run</code> y <code>newman run postman/coleccion.json</code>. El detalle está en el README del repositorio.</div>
+</section>
+
+</body>
+</html>

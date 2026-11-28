@@ -1,0 +1,24 @@
+.encabezado {
+  background: #173b67;
+  color: #fff;
+  padding: 18px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.encabezado h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+nav a {
+  color: #fff;
+  margin-left: 18px;
+  text-decoration: none;
+}
+
+nav a.activo {
+  font-weight: bold;
+  text-decoration: underline;
+}

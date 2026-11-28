@@ -12,29 +12,8 @@ permissions:
 
 jobs:
   backend:
-    name: Backend - Maven y JUnit
+    name: Backend - Maven, JUnit y JaCoCo
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: bibliotech_db
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d bibliotech_db"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    env:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/bibliotech_db
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres_test
-      SPRING_PROFILES_ACTIVE: ci
 
     steps:
       - name: Obtener código
@@ -48,12 +27,19 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
-      - name: Ejecutar pruebas del backend
+      - name: Pruebas unitarias, Mockito, integración y JaCoCo (>= 80 %)
         working-directory: backend
-        run: mvn -B test
+        run: mvn -B verify
+
+      - name: Publicar reporte JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco
+          path: backend/target/site/jacoco
 
   frontend:
-    name: Frontend - ESLint y Build
+    name: Frontend - ESLint, pruebas y Build
     runs-on: ubuntu-latest
     steps:
       - name: Obtener código
@@ -73,6 +59,10 @@ jobs:
       - name: Ejecutar ESLint
         working-directory: frontend
         run: npx ng lint
+
+      - name: Pruebas Angular
+        working-directory: frontend
+        run: npx ng test --watch=false --code-coverage
 
       - name: Compilar Angular
         working-directory: frontend

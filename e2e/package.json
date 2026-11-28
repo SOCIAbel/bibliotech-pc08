@@ -1,0 +1,14 @@
+{
+  "name": "bibliotech-e2e",
+  "private": true,
+  "description": "Flujos E2E (Cypress) y pruebas de API (Newman) de BiblioTech. Requiere backend en :8080 y frontend en :4200",
+  "scripts": {
+    "cy:run": "cypress run",
+    "cy:open": "cypress open",
+    "api": "newman run ../postman/coleccion.json"
+  },
+  "devDependencies": {
+    "cypress": "^16.1.0",
+    "newman": "^6.2.1"
+  }
+}

@@ -4,12 +4,14 @@
 -- Por eso se crea primero el esquema mínimo y luego se cargan los datos.
 CREATE TABLE IF NOT EXISTS estudiantes (
     id BIGSERIAL PRIMARY KEY,
+    dni VARCHAR(20) UNIQUE,
     nombre VARCHAR(255),
     estado VARCHAR(255)
 );
 
 CREATE TABLE IF NOT EXISTS libros (
     id BIGSERIAL PRIMARY KEY,
+    isbn VARCHAR(20) UNIQUE,
     titulo VARCHAR(255),
     autor VARCHAR(255),
     ejemplares_disponibles INTEGER NOT NULL DEFAULT 0
@@ -24,19 +26,19 @@ CREATE TABLE IF NOT EXISTS prestamos (
 );
 
 -- Estudiantes
-INSERT INTO estudiantes (id, nombre, estado)
+INSERT INTO estudiantes (id, dni, nombre, estado)
 VALUES
-    (1, 'Juan Perez', 'ACTIVO'),
-    (2, 'Maria Quispe', 'ACTIVO'),
-    (3, 'Carlos Mamani', 'SUSPENDIDO')
+    (1, '70000001', 'Juan Perez', 'ACTIVO'),
+    (2, '70000002', 'Maria Quispe', 'ACTIVO'),
+    (3, '70000003', 'Carlos Mamani', 'INACTIVO')
 ON CONFLICT (id) DO NOTHING;
 
 -- Libros
-INSERT INTO libros (id, titulo, autor, ejemplares_disponibles)
+INSERT INTO libros (id, isbn, titulo, autor, ejemplares_disponibles)
 VALUES
-    (1, 'Programacion en Java', 'James Gosling', 5),
-    (2, 'Desarrollo Web con Angular', 'Equipo Angular', 3),
-    (3, 'Bases de Datos', 'Autor de prueba', 0)
+    (1, '978-0134685991', 'Programacion en Java', 'James Gosling', 5),
+    (2, '978-1491999837', 'Desarrollo Web con Angular', 'Equipo Angular', 3),
+    (3, '978-0133970777', 'Bases de Datos', 'Autor de prueba', 0)
 ON CONFLICT (id) DO NOTHING;
 
 -- Ajustar las secuencias de los IDs

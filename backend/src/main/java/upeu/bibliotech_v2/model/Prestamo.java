@@ -8,6 +8,9 @@ import java.time.LocalDate;
 @Table(name = "prestamos")
 public class Prestamo {
 
+    public static final String ACTIVO = "ACTIVO";
+    public static final String DEVUELTO = "DEVUELTO";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

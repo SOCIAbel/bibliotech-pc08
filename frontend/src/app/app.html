@@ -1,1 +1,10 @@
-<app-prestamos></app-prestamos>
+<header class="encabezado">
+  <h1>BiblioTech</h1>
+  <nav>
+    <a routerLink="/libros" routerLinkActive="activo" data-cy="nav-libros">Catálogo de libros</a>
+    <a routerLink="/prestamos" routerLinkActive="activo" data-cy="nav-prestamos">Préstamos</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

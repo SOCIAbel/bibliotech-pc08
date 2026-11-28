@@ -1,0 +1,87 @@
+<section class="tarjeta">
+  <h2>Registrar estudiante</h2>
+  <div class="dos-columnas">
+    <div class="campo">
+      <label for="dni">DNI</label>
+      <input id="dni" [(ngModel)]="dni" data-cy="dni" />
+    </div>
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" [(ngModel)]="nombre" data-cy="nombre" />
+    </div>
+  </div>
+  <button type="button" (click)="registrarEstudiante()" data-cy="btn-registrar-estudiante">Registrar estudiante</button>
+  @if (avisoEstudiante(); as aviso) {
+    <div class="resultado" [class.correcto]="aviso.ok" [class.error]="!aviso.ok" data-cy="mensaje-estudiante">
+      {{ aviso.texto }}
+    </div>
+  }
+</section>
+
+<section class="tarjeta">
+  <h2>Registrar préstamo</h2>
+  <div class="dos-columnas">
+    <div class="campo">
+      <label for="estudiante">Estudiante</label>
+      <select id="estudiante" [(ngModel)]="estudianteId" data-cy="select-estudiante">
+        <option [ngValue]="null">-- Seleccione --</option>
+        @for (e of estudiantes(); track e.id) {
+          <option [ngValue]="e.id">{{ e.dni }} - {{ e.nombre }} ({{ e.estado }})</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="libro">Libro</label>
+      <select id="libro" [(ngModel)]="libroId" data-cy="select-libro">
+        <option [ngValue]="null">-- Seleccione --</option>
+        @for (l of libros(); track l.id) {
+          <option [ngValue]="l.id">{{ l.isbn }} - {{ l.titulo }} ({{ l.ejemplaresDisponibles }} ej.)</option>
+        }
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn-primario" (click)="registrarPrestamo()" data-cy="btn-registrar-prestamo">
+    Registrar préstamo
+  </button>
+  @if (avisoPrestamo(); as aviso) {
+    <div class="resultado" [class.correcto]="aviso.ok" [class.error]="!aviso.ok" data-cy="mensaje-prestamo">
+      {{ aviso.texto }}
+    </div>
+  }
+</section>
+
+<section class="tarjeta">
+  <h2>Préstamos</h2>
+  <table data-cy="tabla-prestamos">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Estudiante</th>
+        <th>Libro</th>
+        <th>Fecha</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of prestamos(); track p.id) {
+        <tr [attr.data-prestamo]="p.id">
+          <td>{{ p.id }}</td>
+          <td>{{ p.estudiante.nombre }}</td>
+          <td>{{ p.libro.titulo }}</td>
+          <td>{{ p.fechaPrestamo }}</td>
+          <td data-cy="estado-prestamo">{{ p.estado }}</td>
+          <td>
+            @if (p.estado === 'ACTIVO') {
+              <button type="button" (click)="devolver(p)" data-cy="btn-devolver">Devolver</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No hay préstamos registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

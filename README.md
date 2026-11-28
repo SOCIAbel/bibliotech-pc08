@@ -1,36 +1,85 @@
 # BiblioTech V2 — PC08
 
-Proyecto académico de gestión de préstamos de biblioteca de **notbutter17**, construido con Spring Boot, Angular y PostgreSQL. Su arquitectura sigue el proyecto integrador utilizado en el curso de Pruebas y Despliegue de Software.
+Sistema de gestión de préstamos de biblioteca (Spring Boot 4 + Angular 22 + PostgreSQL) y su **estrategia integral de pruebas** (Producto Académico · Unidad 1).
 
-## Estrategia de ramas
+## Estructura
 
-- `main`: versión estable publicada.
-- `develop`: integración de funcionalidades terminadas.
-- `feature/*`: trabajo aislado que se integra a `develop` mediante pull request.
+```
+bibliotech-pc08/
+├── backend/                 Spring Boot
+│   └── src/
+│       ├── main/java/upeu/bibliotech_v2/   controller, service, repository, model, exception, dto
+│       └── test/java/upeu/bibliotech_v2/
+│           ├── unitarias/   JUnit 5 (RN-01, RN-02) + camino básico (RN-03, RN-04)
+│           ├── mockito/     PrestamoService con @Mock / @InjectMocks
+│           └── integracion/ @WebMvcTest (LibroControllerIT) y @SpringBootTest (PrestamoFlujoIT)
+├── frontend/                Angular
+│   └── src/app/
+│       ├── libros/          Pantalla 1 /libros    + libros.spec.ts, libro.service.spec.ts
+│       └── prestamos/       Pantalla 2 /prestamos + prestamos.spec.ts, prestamo.service.spec.ts
+├── e2e/                     Cypress (flujos 1, 2 y 3) y Newman
+├── postman/                 coleccion.json y entorno.json
+├── docs/                    informe PDF, camino básico, grafos, casos de prueba (Excel), capturas
+└── database/init.sql        esquema y datos iniciales de PostgreSQL
+```
 
-La práctica original de validación de estudiantes suspendidos se conserva en el historial anterior de `develop` y en sus ramas de trabajo. La arquitectura full stack se incorporó mediante `feature/alineacion-bibliotech-v2`.
+## Reglas de negocio y API
 
-## Configuración local
+| Regla | Endpoint | Respuestas |
+|---|---|---|
+| RN-01 Registrar libro (ISBN obligatorio y único, título y autor obligatorios, ejemplares ≥ 0) | `GET /api/libros`, `GET /api/libros/{id}`, `POST /api/libros` | 200, 201, 400, 404, 409 |
+| RN-02 Registrar estudiante (DNI obligatorio y único, nombre obligatorio, estado inicial ACTIVO) | `GET/POST /api/estudiantes` | 200, 201, 400, 409 |
+| RN-03 Registrar préstamo (libro existe, ejemplares > 0, estudiante ACTIVO, máx. 3 activos) | `GET/POST /api/prestamos` | 201, 404, 409 |
+| RN-04 Devolver libro (préstamo existe y está ACTIVO) | `PUT /api/prestamos/{id}/devolucion` | 200, 404, 409 |
 
-1. Copia `.env.example` como `.env`.
-2. Cambia la contraseña de ejemplo por una contraseña local segura.
-3. Construye e inicia toda la aplicación:
+El estado del libro no se guarda: se calcula (`DISPONIBLE` si ejemplares > 0, si no `NO DISPONIBLE`). Los errores devuelven `{"mensaje": "..."}`.
 
-   ```bash
-   docker compose up -d --build
-   ```
+## Entorno
 
-4. Abre el frontend en `http://localhost:4200`.
-5. La API queda disponible en `http://localhost:8080/api/prestamos`.
+- Java 21+ y Maven 3.9 (backend)
+- Node.js 22+ y npm (frontend, Cypress y Newman)
+- PostgreSQL 17 o Docker solo para el despliegue normal; **las pruebas no lo necesitan** (usan H2 en memoria).
 
-Para detener los contenedores ejecuta `docker compose down`. Los datos de PostgreSQL se conservan en el volumen `postgres_data`; usa `docker compose down -v` únicamente si deseas reiniciar también los datos.
+## Comandos de revisión
 
-## Documentación y verificaciones
+Backend (desde `backend/`):
 
-- Informe entregable: `docs/seguridad/Informe_Seguridad_BiblioTech.pdf`.
-- Versión editable: `docs/seguridad/Informe_Seguridad_BiblioTech.docx`.
-- Fuente del informe: `docs/seguridad/informe-seguridad.md`.
-- Estrategia de pruebas: `docs/estrategias-pruebas.md`.
-- CI: Maven/JUnit para el backend y ESLint/build para el frontend.
+```bash
+mvn test      # unitarias + camino básico + Mockito
+mvn verify    # + integración (@WebMvcTest, @SpringBootTest) + reporte JaCoCo y umbral del 80 %
+```
 
-Los secretos no deben escribirse en archivos rastreados por Git.
+Reporte de cobertura: `backend/target/site/jacoco/index.html`.
+
+Frontend (desde `frontend/`):
+
+```bash
+npm ci
+ng test --watch=false --code-coverage
+```
+
+E2E y API: requieren la aplicación levantada. Sin Docker, el backend puede usar el perfil `e2e` (H2 con datos de ejemplo):
+
+```bash
+# terminal 1 — backend en :8080
+cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=e2e
+# terminal 2 — frontend en :4200 (proxy /api -> :8080)
+cd frontend && npm start
+# terminal 3 — Cypress y Newman
+cd e2e && npm ci
+npx cypress run
+npx newman run ../postman/coleccion.json      # o, con newman global: newman run postman/coleccion.json (desde la raíz)
+```
+
+## Ejecución con Docker
+
+1. Copia `.env.example` como `.env` y cambia la contraseña.
+2. `docker compose up -d --build`
+3. Frontend: `http://localhost:4200` · API: `http://localhost:8080/api/libros`
+
+## Documentación
+
+- Informe del producto: `docs/Informe_Estrategia_Pruebas_BiblioTech.pdf`
+- Camino básico (grafos, V(G), caminos): `docs/camino-basico.md`
+- Casos de prueba RN-01 / RN-02: `docs/casos-prueba-RN01-RN02.xlsx`
+- Capturas de evidencia: `docs/capturas/`
