@@ -1,25 +1,35 @@
-name: BiblioTech CI
+name: CI
 
+# Integración continua de BiblioTech: compila, ejecuta las pruebas de la Unidad 1,
+# mide cobertura, analiza con SonarCloud y escanea dependencias.
+# - push a develop y feature/**, y pull requests hacia develop o main
+# - cd.yml lo reutiliza (workflow_call) antes de publicar imágenes y desplegar
 on:
   push:
-    branches: [develop]
+    branches: [develop, 'feature/**']
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
+  workflow_call:
+    secrets:
+      SONAR_TOKEN:
+        required: false
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backend:
-    name: Backend - Maven, JUnit y JaCoCo
+    name: Backend · mvn verify + JaCoCo
     runs-on: ubuntu-latest
-
     steps:
-      - name: Obtener código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Java 21
+      - name: Java 21 con caché de Maven
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,25 +37,45 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
-      - name: Pruebas unitarias, Mockito, integración y JaCoCo (>= 80 %)
+      - name: Pruebas unitarias, Mockito, integración y umbral JaCoCo (80 %)
         working-directory: backend
-        run: mvn -B verify
+        run: mvn -B -ntp verify
 
-      - name: Publicar reporte JaCoCo
+      - name: Resumen de cobertura
+        if: always()
+        working-directory: backend
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import csv, os
+          ruta = "target/site/jacoco/jacoco.csv"
+          if os.path.exists(ruta):
+              filas = list(csv.DictReader(open(ruta)))
+              def pct(k):
+                  c = sum(int(f[k + "_COVERED"]) for f in filas)
+                  m = sum(int(f[k + "_MISSED"]) for f in filas)
+                  return 100 * c / (c + m) if c + m else 0
+              print("### Cobertura backend (JaCoCo)")
+              print(f"| Líneas | Ramas | Instrucciones |\n|---|---|---|\n| {pct('LINE'):.1f} % | {pct('BRANCH'):.1f} % | {pct('INSTRUCTION'):.1f} % |")
+          EOF
+
+      - name: Guardar reporte JaCoCo y binarios para Sonar
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jacoco
-          path: backend/target/site/jacoco
+          name: backend-reportes
+          path: |
+            backend/target/site/jacoco
+            backend/target/classes
+            backend/target/test-classes
+          retention-days: 7
 
   frontend:
-    name: Frontend - ESLint, pruebas y Build
+    name: Frontend · lint + ng test + build
     runs-on: ubuntu-latest
     steps:
-      - name: Obtener código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Node.js
+      - name: Node 22 con caché de npm
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -56,14 +86,111 @@ jobs:
         working-directory: frontend
         run: npm ci
 
-      - name: Ejecutar ESLint
+      - name: ESLint
         working-directory: frontend
         run: npx ng lint
 
-      - name: Pruebas Angular
+      - name: Pruebas Angular con cobertura
         working-directory: frontend
-        run: npx ng test --watch=false --code-coverage
+        run: npx ng test --watch=false --coverage
 
-      - name: Compilar Angular
+      - name: Compilar producción
         working-directory: frontend
         run: npx ng build
+
+      - name: Guardar cobertura Angular
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-cobertura
+          path: frontend/coverage
+          retention-days: 7
+
+  sonarcloud:
+    name: SonarCloud · quality gate
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # Sonar necesita el historial para el análisis de código nuevo
+
+      - name: Descargar reportes del backend
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-reportes
+          path: backend/target
+
+      - name: Descargar cobertura del frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-cobertura
+          path: frontend/coverage
+
+      - name: Aviso si falta el token
+        if: env.SONAR_TOKEN == ''
+        run: echo "::warning::SONAR_TOKEN no está configurado en GitHub Secrets; se omite el análisis de SonarCloud."
+
+      - name: Análisis SonarCloud (espera el quality gate)
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  dependencias:
+    name: Seguridad · escaneo de dependencias (Trivy)
+    needs: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21 con caché de Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Empaquetar el backend (jar con todas sus dependencias)
+        working-directory: backend
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Reporte completo (tabla)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: backend/target
+          scanners: vuln
+          format: table
+          output: trivy-backend.txt
+          exit-code: '0'
+
+      - name: Gate · sin vulnerabilidades CRITICAL con corrección disponible
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: backend/target
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          skip-setup-trivy: true
+
+      - name: Publicar reporte en el resumen
+        if: always()
+        run: |
+          echo '### Escaneo de dependencias del backend (Trivy)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          head -c 60000 trivy-backend.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-backend
+          path: trivy-backend.txt
+          retention-days: 30
