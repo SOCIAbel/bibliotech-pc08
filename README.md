@@ -1,6 +1,14 @@
 # BiblioTech V2 — PC08
 
+[![CI](https://github.com/SOCIAbel/bibliotech-pc08/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/SOCIAbel/bibliotech-pc08/actions/workflows/ci.yml)
+[![CD](https://github.com/SOCIAbel/bibliotech-pc08/actions/workflows/cd.yml/badge.svg)](https://github.com/SOCIAbel/bibliotech-pc08/actions/workflows/cd.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=SOCIAbel_bibliotech-pc08&metric=alert_status)](https://sonarcloud.io/summary/overall?id=SOCIAbel_bibliotech-pc08&branch=main)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=SOCIAbel_bibliotech-pc08&metric=coverage)](https://sonarcloud.io/summary/overall?id=SOCIAbel_bibliotech-pc08&branch=main)
+
 Sistema de gestión de préstamos de biblioteca (Spring Boot 4 + Angular 22 + PostgreSQL), con su **estrategia integral de pruebas** (Unidad 1) y su **pipeline CI/CD con contenedores** (Unidad 2).
+
+**En producción (HTTPS):** https://bibliotech-sociabel.onrender.com · API: https://bibliotech-sociabel-api.onrender.com/api/libros
+(plan gratuito de Render: si nadie la usa por 15 min se duerme y la primera petición tarda ~1 min en despertarla).
 
 ## Pipeline CI/CD (Unidad 2)
 
