@@ -49,7 +49,7 @@ class PrestamoServiceTest {
     @DisplayName("Préstamo exitoso: guarda el libro con un ejemplar menos y guarda el préstamo")
     void registrarPrestamoExitoso() {
         // Arrange
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(libro));
+        when(libroRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(libro));
         when(estudianteRepository.findById(1L)).thenReturn(Optional.of(activo));
         when(prestamoRepository.countByEstudianteIdAndEstado(1L, Prestamo.ACTIVO)).thenReturn(0L);
         when(prestamoRepository.save(any(Prestamo.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -66,7 +66,7 @@ class PrestamoServiceTest {
     @DisplayName("Rechazo: libro inexistente, no se consulta al estudiante ni se guarda nada")
     void rechazaLibroInexistente() {
         // Arrange
-        when(libroRepository.findById(9L)).thenReturn(Optional.empty());
+        when(libroRepository.buscarParaActualizar(9L)).thenReturn(Optional.empty());
         // Act
         assertThrows(RecursoNoEncontradoException.class, () -> prestamoService.registrarPrestamo(1L, 9L));
         // Assert
@@ -79,7 +79,7 @@ class PrestamoServiceTest {
     @DisplayName("Rechazo: libro sin ejemplares")
     void rechazaSinEjemplares() {
         // Arrange
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(new Libro("978-2", "T", "A", 0)));
+        when(libroRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(new Libro("978-2", "T", "A", 0)));
         // Act
         assertThrows(ReglaNegocioException.class, () -> prestamoService.registrarPrestamo(1L, 1L));
         // Assert
@@ -91,7 +91,7 @@ class PrestamoServiceTest {
     @DisplayName("Rechazo: estudiante inexistente")
     void rechazaEstudianteInexistente() {
         // Arrange
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(libro));
+        when(libroRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(libro));
         when(estudianteRepository.findById(5L)).thenReturn(Optional.empty());
         // Act
         assertThrows(ReglaNegocioException.class, () -> prestamoService.registrarPrestamo(5L, 1L));
@@ -104,7 +104,7 @@ class PrestamoServiceTest {
     @DisplayName("Rechazo: estudiante con 3 préstamos activos")
     void rechazaTresPrestamos() {
         // Arrange
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(libro));
+        when(libroRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(libro));
         when(estudianteRepository.findById(1L)).thenReturn(Optional.of(activo));
         when(prestamoRepository.countByEstudianteIdAndEstado(1L, Prestamo.ACTIVO)).thenReturn(3L);
         // Act
@@ -119,13 +119,14 @@ class PrestamoServiceTest {
     void devolverExitoso() {
         // Arrange
         Prestamo prestamo = new Prestamo(activo, libro, LocalDate.now(), Prestamo.ACTIVO);
-        when(prestamoRepository.findById(7L)).thenReturn(Optional.of(prestamo));
+        when(prestamoRepository.buscarParaActualizar(7L)).thenReturn(Optional.of(prestamo));
         when(prestamoRepository.save(prestamo)).thenReturn(prestamo);
         // Act
         Prestamo resultado = prestamoService.devolverLibro(7L);
         // Assert
         assertEquals(Prestamo.DEVUELTO, resultado.getEstado());
         assertEquals(3, libro.getEjemplaresDisponibles());
+        verify(libroRepository).buscarParaActualizar(any());   // el stock se modifica con bloqueo
         verify(libroRepository).save(libro);
         verify(prestamoRepository).save(prestamo);
     }
@@ -135,7 +136,7 @@ class PrestamoServiceTest {
     void rechazaDevolucionDuplicada() {
         // Arrange
         Prestamo prestamo = new Prestamo(activo, libro, LocalDate.now(), Prestamo.DEVUELTO);
-        when(prestamoRepository.findById(7L)).thenReturn(Optional.of(prestamo));
+        when(prestamoRepository.buscarParaActualizar(7L)).thenReturn(Optional.of(prestamo));
         // Act
         assertThrows(ReglaNegocioException.class, () -> prestamoService.devolverLibro(7L));
         // Assert

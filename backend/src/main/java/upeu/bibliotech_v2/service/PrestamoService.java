@@ -42,7 +42,7 @@ public class PrestamoService {
      */
     @Transactional
     public Prestamo registrarPrestamo(Long estudianteId, Long libroId) {
-        Libro libro = libroRepository.findById(libroId).orElse(null);                      // 1
+        Libro libro = libroRepository.buscarParaActualizar(libroId).orElse(null);          // 1
         if (libro == null) {                                                               // D1
             throw new RecursoNoEncontradoException("El libro no existe");                  // 2
         }
@@ -69,14 +69,15 @@ public class PrestamoService {
      */
     @Transactional
     public Prestamo devolverLibro(Long prestamoId) {
-        Prestamo prestamo = prestamoRepository.findById(prestamoId).orElse(null);          // 1
+        Prestamo prestamo = prestamoRepository.buscarParaActualizar(prestamoId).orElse(null); // 1
         if (prestamo == null) {                                                            // D1
             throw new RecursoNoEncontradoException("El préstamo no existe");               // 2
         }
         if (!Prestamo.ACTIVO.equals(prestamo.getEstado())) {                               // D2
             throw new ReglaNegocioException("El préstamo ya fue devuelto");                // 3
         }
-        Libro libro = prestamo.getLibro();                                                 // 4
+        Libro libro = libroRepository.buscarParaActualizar(prestamo.getLibro().getId())    // 4
+                .orElse(prestamo.getLibro());
         libro.setEjemplaresDisponibles(libro.getEjemplaresDisponibles() + 1);
         libroRepository.save(libro);
         prestamo.setEstado(Prestamo.DEVUELTO);
