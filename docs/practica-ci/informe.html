@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Práctica calificada · Integración continua · BiblioTech</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.36; color: #1d2733; margin: 0; }
+  h2 { font-size: 13pt; color: #173b67; border-bottom: 2px solid #173b67; padding-bottom: 2px; margin: 12px 0 6px; break-after: avoid; }
+  h2.primero { margin-top: 0; }
+  h3 { font-size: 10.6pt; color: #173b67; margin: 9px 0 4px; break-after: avoid; }
+  p { margin: 0 0 6px; }
+  ul, ol { margin: 0 0 6px; padding-left: 18px; }
+  li { margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 3px 0 8px; font-size: 8.8pt; break-inside: avoid; }
+  th { background: #173b67; color: #fff; text-align: left; padding: 3px 6px; font-weight: 600; }
+  td { border-bottom: 1px solid #d5dbe3; padding: 3px 6px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; }
+  code { background: #eef1f5; padding: 0 2px; border-radius: 2px; }
+  pre { background: #f3f5f8; border-left: 3px solid #173b67; padding: 5px 8px; margin: 3px 0 8px; white-space: pre; line-height: 1.27; break-inside: avoid; overflow: hidden; }
+  pre .mal { color: #a71d2a; font-weight: bold; }
+  pre .ok { color: #1e7b34; font-weight: bold; }
+  pre .com { color: #6a7785; }
+  figure { margin: 4px 0 8px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #ccd3dc; }
+  figcaption { font-size: 8pt; color: #555; margin-top: 1px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-items: start; }
+  .nota { background: #eef4fb; border-left: 3px solid #1769aa; padding: 5px 8px; font-size: 9pt; margin: 5px 0 8px; break-inside: avoid; }
+  .ok { color: #1e7b34; font-weight: bold; }
+  .mal { color: #a71d2a; font-weight: bold; }
+  .portada { height: 266mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; padding: 16mm 8mm 4mm; break-after: page; }
+  .portada .inst { font-size: 15pt; font-weight: bold; color: #173b67; letter-spacing: .5px; }
+  .portada .sub { font-size: 11.5pt; margin-top: 4px; }
+  .portada .titulo { font-size: 23pt; font-weight: bold; color: #173b67; margin: 10px 0; line-height: 1.2; }
+  .portada .producto { font-size: 12pt; color: #444; }
+  .portada table { width: 86%; margin: 0 auto; font-size: 10.5pt; }
+  .portada td { border-bottom: 1px solid #d5dbe3; text-align: left; padding: 6px 8px; background: none !important; }
+  .portada td:first-child { font-weight: bold; color: #173b67; width: 28%; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <div>
+    <div class="inst">UNIVERSIDAD PERUANA UNIÓN</div>
+    <div class="sub">Facultad de Ingeniería y Arquitectura</div>
+    <div class="sub">E.P. Ingeniería de Sistemas</div>
+  </div>
+  <div>
+    <div class="producto">PRÁCTICA CALIFICADA · INTEGRACIÓN CONTINUA</div>
+    <div class="titulo">Restricción por préstamos vencidos<br>en BiblioTech (RN-05)</div>
+    <div class="producto">Funcionalidad 4 · Spring Boot, Angular, JUnit 5, Mockito y GitHub Actions</div>
+  </div>
+  <table>
+    <tr><td>Curso</td><td>Pruebas y Despliegue del Software</td></tr>
+    <tr><td>Docente</td><td>Dayvis Victor Farfan Gavancho</td></tr>
+    <tr><td>Integrante</td><td>Abel Josue Colquehuanca Humpiri</td></tr>
+    <tr><td>Repositorio</td><td><a href="https://github.com/SOCIAbel/bibliotech-pc08">https://github.com/SOCIAbel/bibliotech-pc08</a></td></tr>
+    <tr><td>Pull Request</td><td><a href="https://github.com/SOCIAbel/bibliotech-pc08/pull/10">https://github.com/SOCIAbel/bibliotech-pc08/pull/10</a></td></tr>
+    <tr><td>Ejecuciones del pipeline</td><td><a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46202668134">Failure #46202668134</a> · <a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46202753873">Success #46202753873</a></td></tr>
+    <tr><td>Fecha</td><td>Noviembre de 2026</td></tr>
+  </table>
+  <div class="sub" style="font-size:9.5pt;color:#666">Lima – Perú</div>
+</section>
+
+<!-- ============ 1 ============ -->
+<h2 class="primero">1. Funcionalidad elegida</h2>
+<table>
+  <tr><th style="width:12%">N.°</th><th style="width:30%">Funcionalidad</th><th>Regla de negocio</th></tr>
+  <tr><td><b>4</b></td><td><b>Restricción por préstamos vencidos</b></td><td>Un estudiante con préstamos vencidos no puede solicitar otro préstamo.</td></tr>
+</table>
+<p>Se eligió la funcionalidad 4 porque es la única de la lista que BiblioTech todavía no tenía:</p>
+<ul>
+  <li>El estudiante suspendido (1) ya se rechazaba como <code>INACTIVO</code>.</li>
+  <li>El límite de 3 préstamos (2) y los ejemplares disponibles (3) ya existían desde la Unidad 1.</li>
+</ul>
+<p>Para poder saber si un préstamo está vencido, primero hubo que registrar <b>cuándo vence</b>.</p>
+<ul>
+  <li><b>Plazo:</b> 7 días desde la fecha del préstamo.</li>
+  <li><b>Préstamo vencido:</b> está <code>ACTIVO</code> (no se devolvió) y su fecha de vencimiento es <b>anterior a hoy</b>. Un préstamo que vence hoy todavía no está vencido.</li>
+  <li><b>Al rechazar:</b> el sistema responde <b>409 Conflict</b> con el mensaje <i>“El estudiante tiene préstamos vencidos: debe devolverlos antes de solicitar otro”</i>.</li>
+</ul>
+
+<!-- ============ 2 ============ -->
+<h2>2. Actividad 1 · Rama de desarrollo</h2>
+<p>Se trabajó con Git Flow: <code>main</code> (producción), <code>develop</code> (integración) y una rama <code>feature/*</code> por cambio. La rama de la funcionalidad se creó a partir de <code>develop</code> y se publicó en GitHub:</p>
+<pre>git fetch mio
+git switch -c feature/prestamos-vencidos mio/develop     <span class="com"># nueva rama a partir de develop</span>
+git push -u mio feature/prestamos-vencidos              <span class="com"># publicarla en GitHub</span></pre>
+<p>En GitHub Desktop la misma operación es: <i>Current branch</i> → <i>New branch</i> → nombre <code>feature/prestamos-vencidos</code> → <i>Create branch based on</i> <code>develop</code> → <i>Publish branch</i>.</p>
+<p>Para la actividad 5 se creó además la rama de práctica <code>feature/practica-error-controlado</code>, a partir de la anterior.</p>
+
+<!-- ============ 3 ============ -->
+<h2>3. Actividad 2 · Implementación de la funcionalidad</h2>
+<table>
+  <tr><th style="width:36%">Archivo</th><th style="width:12%">Capa</th><th>Cambio</th></tr>
+  <tr><td><code>model/Prestamo.java</code></td><td>Modelo</td><td>Nuevo campo <code>fechaVencimiento</code> y constante <code>PLAZO_DIAS = 7</code>. El constructor calcula <code>fechaPrestamo + 7</code>.</td></tr>
+  <tr><td><code>repository/PrestamoRepository.java</code></td><td>Repository</td><td>Consulta derivada <code>existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(...)</code>.</td></tr>
+  <tr><td><code>service/PrestamoService.java</code></td><td>Service</td><td><code>registrarPrestamo()</code> llama a <code>verificarSinPrestamosVencidos()</code> después de validar al estudiante y antes del límite de 3.</td></tr>
+  <tr><td><code>exception/ManejadorErrores.java</code></td><td>Controller</td><td>Sin cambios: la <code>ReglaNegocioException</code> ya se traduce a <b>409</b> en <code>POST /api/prestamos</code>.</td></tr>
+  <tr><td><code>database/init.sql</code></td><td>BD</td><td>Columna <code>fecha_vencimiento DATE</code>. Los préstamos antiguos quedan con <code>NULL</code> y no bloquean a nadie.</td></tr>
+  <tr><td><code>prestamos.html</code>, <code>prestamos.ts</code></td><td>Angular</td><td>Columna <b>Vence</b> y etiqueta <b>VENCIDO</b> con <code>estaVencido(p)</code>. El mensaje 409 se muestra en el aviso.</td></tr>
+</table>
+<div class="dos" style="grid-template-columns: 1.05fr 1fr;">
+<pre><span class="com">// PrestamoService.java</span>
+Estudiante estudiante = estudianteRepository.findById(estudianteId)
+        .filter(Estudiante::esActivo).orElse(null);
+if (estudiante == null) {
+    throw new ReglaNegocioException("... no está ACTIVO");
+}
+<b>verificarSinPrestamosVencidos(estudianteId);</b>        <span class="com">// RN-05</span>
+long activos = prestamoRepository
+        .countByEstudianteIdAndEstado(estudianteId, ACTIVO);
+...
+private void verificarSinPrestamosVencidos(Long estudianteId) {
+    LocalDate hoy = LocalDate.now();
+    if (prestamoRepository
+          .existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(
+              estudianteId, Prestamo.ACTIVO, hoy)) {
+        throw new ReglaNegocioException(
+          "El estudiante tiene préstamos vencidos: "
+          + "debe devolverlos antes de solicitar otro");
+    }
+}</pre>
+<pre><span class="com">// Prestamo.java</span>
+public static final int PLAZO_DIAS = 7;
+private LocalDate fechaVencimiento;
+
+public Prestamo(Estudiante e, Libro l,
+                LocalDate fechaPrestamo, String estado) {
+    ...
+    this.fechaVencimiento = fechaPrestamo == null
+        ? null : fechaPrestamo.plusDays(PLAZO_DIAS);
+}
+
+<span class="com">// PrestamoRepository.java</span>
+boolean existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(
+        Long estudianteId, String estado, LocalDate fecha);
+<span class="com">// SQL generado: ... where estudiante_id=? and estado=?
+//                   and fecha_vencimiento &lt; ?</span>
+
+<span class="com">// prestamos.ts (Angular)</span>
+estaVencido(p: Prestamo, hoy = new Date()): boolean
+<span class="com">// ACTIVO y fechaVencimiento &lt; fecha de hoy</span></pre>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2>4. Actividad 3 · Pruebas automatizadas</h2>
+<p>Se pedían al menos dos pruebas JUnit, una válida y una inválida. Se hicieron <b>7 en JUnit</b> (4 unitarias con Mockito y 3 de integración con H2) y <b>3 en Angular</b>.</p>
+<table>
+  <tr><th style="width:30%">Clase</th><th>Caso</th><th style="width:13%">Tipo</th></tr>
+  <tr><td rowspan="4"><code>mockito/PrestamosVencidosTest</code><br>(JUnit 5 + Mockito)</td><td>Sin préstamos vencidos → se registra y vence en 7 días</td><td class="ok">Válido</td></tr>
+  <tr><td>Con un préstamo vencido → <code>ReglaNegocioException</code>, no se guarda nada y no se descuenta stock</td><td class="mal">Inválido</td></tr>
+  <tr><td>Los vencidos se validan antes que el límite de 3 (no se llega a contar)</td><td class="mal">Inválido</td></tr>
+  <tr><td>El constructor calcula la fecha de vencimiento: 28/11/2026 + 7 = 05/12/2026</td><td class="ok">Válido</td></tr>
+  <tr><td rowspan="3"><code>integracion/PrestamosVencidosIT</code><br>(<code>@SpringBootTest</code> + H2)</td><td>Préstamo activo vencido ayer → <code>POST /api/prestamos</code> responde <b>409</b></td><td class="mal">Inválido</td></tr>
+  <tr><td>Borde: el préstamo vence hoy → <b>201</b></td><td class="ok">Válido</td></tr>
+  <tr><td>Vencido pero ya DEVUELTO → <b>201</b></td><td class="ok">Válido</td></tr>
+</table>
+<pre><span class="com">// PrestamosVencidosTest.java — escenario VÁLIDO</span>
+@Test
+@DisplayName("Válido: sin préstamos vencidos se registra el préstamo y vence en 7 días")
+void sinPrestamosVencidosRegistraElPrestamo() {
+    // Arrange
+    LocalDate hoy = LocalDate.now();
+    when(libroRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(libro));
+    when(estudianteRepository.findById(1L)).thenReturn(Optional.of(estudiante));
+    when(prestamoRepository.existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(1L, Prestamo.ACTIVO, hoy))
+            .thenReturn(false);
+    when(prestamoRepository.countByEstudianteIdAndEstado(1L, Prestamo.ACTIVO)).thenReturn(1L);
+    when(prestamoRepository.save(any(Prestamo.class))).thenAnswer(inv -&gt; inv.getArgument(0));
+    // Act
+    Prestamo prestamo = prestamoService.registrarPrestamo(1L, 1L);
+    // Assert
+    assertEquals(Prestamo.ACTIVO, prestamo.getEstado());
+    assertEquals(hoy.plusDays(Prestamo.PLAZO_DIAS), prestamo.getFechaVencimiento());
+    assertEquals(1, libro.getEjemplaresDisponibles());
+    verify(prestamoRepository).save(any(Prestamo.class));
+}</pre>
+<pre><span class="com">// PrestamosVencidosTest.java — escenario INVÁLIDO</span>
+@Test
+@DisplayName("Inválido: con un préstamo vencido se rechaza y no se guarda nada")
+void conPrestamoVencidoSeRechaza() {
+    // Arrange
+    LocalDate hoy = LocalDate.now();
+    when(libroRepository.buscarParaActualizar(1L)).thenReturn(Optional.of(libro));
+    when(estudianteRepository.findById(1L)).thenReturn(Optional.of(estudiante));
+    when(prestamoRepository.existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(1L, Prestamo.ACTIVO, hoy))
+            .thenReturn(true);
+    // Act
+    ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
+            () -&gt; prestamoService.registrarPrestamo(1L, 1L));
+    // Assert
+    assertEquals("El estudiante tiene préstamos vencidos: debe devolverlos antes de solicitar otro",
+            error.getMessage());
+    assertEquals(2, libro.getEjemplaresDisponibles(), "no debe descontarse ningún ejemplar");
+    verify(libroRepository, never()).save(any());
+    verify(prestamoRepository, never()).save(any());
+}</pre>
+<pre><span class="com">// PrestamosVencidosIT.java — BORDE con la base de datos H2 real</span>
+@Test
+@DisplayName("Borde: un préstamo que vence hoy todavía no está vencido -&gt; 201")
+void venceHoyNoEstaVencido() throws Exception {
+    prestamoQueVence(LocalDate.now(), Prestamo.ACTIVO);                       <span class="com">// Arrange</span>
+    mockMvc.perform(post("/api/prestamos").contentType(MediaType.APPLICATION_JSON).content(cuerpo()))
+            .andExpect(status().isCreated())                                  <span class="com">// Act + Assert</span>
+            .andExpect(jsonPath("$.fechaVencimiento").value(LocalDate.now().plusDays(Prestamo.PLAZO_DIAS).toString()));
+    assertEquals(2, prestamoRepository.count());
+}</pre>
+<p>Ejecución local con <code>mvn verify</code> (JDK 21):</p>
+<pre>[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in RN-05: restricción por préstamos vencidos
+[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0          <span class="com">← unitarias (34 de la U1 + 4 nuevas)</span>
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in Integración RN-05: préstamos vencidos
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0          <span class="com">← integración (14 + 3 nuevas)</span>
+[INFO] All coverage checks have been met.                         <span class="com">← JaCoCo ≥ 80 %</span>
+[INFO] <span class="ok">BUILD SUCCESS</span>
+ng test: Test Files 5 passed (5) · Tests 23 passed (23)           <span class="com">← Angular (20 + 3 nuevas)</span></pre>
+
+<!-- ============ 5 ============ -->
+<h2>5. Actividad 4 · Pull Request y verificación en GitHub Actions</h2>
+<p>Se publicó la rama y se abrió el <b>Pull Request #10</b> (<code>feature/prestamos-vencidos</code> → <code>develop</code>). Antes de integrar se verificaron los jobs del workflow <code>ci.yml</code>:</p>
+<ol>
+  <li><b>Backend</b>: <code>mvn verify</code> con JUnit, Mockito, integración con H2 y regla JaCoCo ≥ 80 %.</li>
+  <li><b>Frontend</b>: <code>ng lint</code>, <code>ng test</code> y <code>ng build</code>.</li>
+  <li><b>Contenedores</b>: <code>docker compose</code> más la colección Postman.</li>
+  <li><b>SonarCloud</b>: quality gate.</li>
+  <li><b>Seguridad</b>: Trivy.</li>
+</ol>
+<p>Además corrió el workflow de <b>JMeter</b>, porque el PR toca <code>backend/src/main</code>. Con los 12 checks en verde, el PR se revisó y se integró en <code>develop</code>.</p>
+<figure><img src="../capturas/practica-ci/pr-ci.png" style="width:90%"><figcaption>Figura 1. CI del PR #10 (<i>on: pull_request</i>): los 5 jobs en <span class="ok">Success</span>.</figcaption></figure>
+<div class="dos">
+  <figure><img src="../capturas/practica-ci/pr-checks.png"><figcaption>Figura 2. Checks del PR: SonarCloud <i>Quality Gate passed</i>, con 0 issues nuevos y 87,5 % de cobertura del código nuevo.</figcaption></figure>
+  <figure><img src="../capturas/practica-ci/pr-merged.png"><figcaption>Figura 3. PR #10 integrado (<i>Merged</i>) en <code>develop</code>, con su descripción y la lista de verificación del revisor.</figcaption></figure>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2>6. Actividad 5 · Detectar y corregir un fallo</h2>
+<p>En la rama de práctica <code>feature/practica-error-controlado</code> se introdujo un <b>error controlado</b> típico, de un día de diferencia: la regla compara con la fecha de mañana en lugar de la de hoy. Con ese error, un préstamo que vence hoy se trata como vencido y se bloquea a un estudiante que todavía está en plazo.</p>
+<pre><span class="com">// commit eed9508 · test(practica): error controlado en RN-05</span>
+<span class="mal">-        LocalDate hoy = LocalDate.now();</span>
+<span class="mal">+        LocalDate hoy = LocalDate.now().plusDays(1); // ERROR CONTROLADO</span></pre>
+<p><b>Resultado: Failure</b> (ejecución 46202668134). El job <i>Backend</i> se detuvo en las pruebas unitarias. Los jobs que dependen de él (Trivy, Contenedores y SonarCloud) quedaron omitidos, así que el cambio no puede integrarse. El log señala la prueba exacta:</p>
+<pre>[ERROR] Tests run: 4, Failures: 1, Errors: 1 &lt;&lt;&lt; FAILURE! -- in RN-05: restricción por préstamos vencidos
+[ERROR] PrestamosVencidosTest.conPrestamoVencidoSeRechaza &lt;&lt;&lt; FAILURE!
+  AssertionFailedError: Unexpected exception type thrown,
+  <span class="mal">expected: &lt;ReglaNegocioException&gt; but was: &lt;PotentialStubbingProblem&gt;</span>
+  <span class="com">→ el servicio consultó con la fecha 29/11 y la prueba esperaba la consulta con la fecha de hoy (28/11)</span></pre>
+<figure><img src="../capturas/practica-ci/run-failure.png" style="width:90%"><figcaption>Figura 4. Ejecución con el error controlado: <span class="mal">Failure</span> en <i>Backend · mvn verify + JaCoCo</i>, “Process completed with exit code 1”.</figcaption></figure>
+<p><b>Corrección</b> (commit <code>e320084</code>): se vuelve a comparar con <code>LocalDate.now()</code>. El pipeline regresó a <b>Success</b> (ejecución 46202753873), con los 5 jobs en verde.</p>
+<pre><span class="com">// commit e320084 · fix(practica): RN-05 compara el vencimiento con la fecha de hoy</span>
+<span class="mal">-        LocalDate hoy = LocalDate.now().plusDays(1); // ERROR CONTROLADO</span>
+<span class="ok">+        LocalDate hoy = LocalDate.now();</span></pre>
+<div class="dos">
+  <figure><img src="../capturas/practica-ci/runs-practica.png"><figcaption>Figura 5. Historial de la rama de práctica: #33 <span class="mal">Failure</span> (error) → #34 <span class="ok">Success</span> (corrección).</figcaption></figure>
+  <figure><img src="../capturas/practica-ci/run-success.png"><figcaption>Figura 6. Ejecución 46202753873 tras la corrección: <span class="ok">Success</span> en los 5 jobs.</figcaption></figure>
+</div>
+
+<h2>7. Conclusiones</h2>
+<ul>
+  <li>La regla RN-05 quedó en la capa de servicio y se apoya en una consulta derivada del repositorio. Así el controlador no cambia y el error llega al cliente como un 409 con un mensaje claro. La interfaz Angular avisa cuáles préstamos están vencidos.</li>
+  <li>Las pruebas cubren el escenario válido, el inválido y los bordes que suelen fallar: vence hoy, y vencido pero devuelto. Por eso <b>GitHub Actions detectó de inmediato</b> el error de un día de diferencia: el pipeline pasó a Failure en 31 s y bloqueó el resto de los jobs.</li>
+  <li>Con la corrección volvió a Success. El cambio llegó a <code>develop</code> solo por PR y con los checks en verde, tal como exige la política de ramas del proyecto.</li>
+</ul>
+
+</body>
+</html>
