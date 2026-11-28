@@ -71,7 +71,7 @@ public class PrestamoService {
      * no puede solicitar otro préstamo. Un préstamo que vence hoy todavía no está vencido.
      */
     private void verificarSinPrestamosVencidos(Long estudianteId) {
-        LocalDate hoy = LocalDate.now().plusDays(1); // ERROR CONTROLADO: cuenta como vencido lo que vence hoy
+        LocalDate hoy = LocalDate.now();
         if (prestamoRepository.existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(
                 estudianteId, Prestamo.ACTIVO, hoy)) {
             throw new ReglaNegocioException(
