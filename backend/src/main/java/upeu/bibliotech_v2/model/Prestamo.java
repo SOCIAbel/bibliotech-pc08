@@ -10,6 +10,8 @@ public class Prestamo {
 
     public static final String ACTIVO = "ACTIVO";
     public static final String DEVUELTO = "DEVUELTO";
+    /** RN-05: días que el estudiante tiene para devolver el libro. */
+    public static final int PLAZO_DIAS = 7;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,6 +28,9 @@ public class Prestamo {
 
     private LocalDate fechaPrestamo;
 
+    /** RN-05: fecha límite de devolución; si pasa y el préstamo sigue ACTIVO, está vencido. */
+    private LocalDate fechaVencimiento;
+
     private String estado;
 
     public Prestamo() {
@@ -36,6 +41,7 @@ public class Prestamo {
         this.estudiante = estudiante;
         this.libro = libro;
         this.fechaPrestamo = fechaPrestamo;
+        this.fechaVencimiento = fechaPrestamo == null ? null : fechaPrestamo.plusDays(PLAZO_DIAS);
         this.estado = estado;
     }
 
@@ -69,6 +75,14 @@ public class Prestamo {
 
     public void setFechaPrestamo(LocalDate fechaPrestamo) {
         this.fechaPrestamo = fechaPrestamo;
+    }
+
+    public LocalDate getFechaVencimiento() {
+        return fechaVencimiento;
+    }
+
+    public void setFechaVencimiento(LocalDate fechaVencimiento) {
+        this.fechaVencimiento = fechaVencimiento;
     }
 
     public String getEstado() {

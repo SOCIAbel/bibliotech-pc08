@@ -83,6 +83,16 @@ export class Prestamos implements OnInit {
     });
   }
 
+  /** RN-05: un préstamo ACTIVO cuya fecha de vencimiento ya pasó (el que vence hoy aún no). */
+  estaVencido(prestamo: Prestamo, hoy: Date = new Date()): boolean {
+    if (prestamo.estado !== 'ACTIVO' || !prestamo.fechaVencimiento) {
+      return false;
+    }
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return prestamo.fechaVencimiento < `${hoy.getFullYear()}-${mes}-${dia}`;
+  }
+
   private mensajeDe(e: HttpErrorResponse, porDefecto: string): string {
     return e.error?.mensaje ?? porDefecto;
   }

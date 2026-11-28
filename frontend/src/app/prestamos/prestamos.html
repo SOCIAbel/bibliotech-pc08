@@ -59,6 +59,7 @@
         <th>Estudiante</th>
         <th>Libro</th>
         <th>Fecha</th>
+        <th>Vence</th>
         <th>Estado</th>
         <th></th>
       </tr>
@@ -70,7 +71,13 @@
           <td>{{ p.estudiante.nombre }}</td>
           <td>{{ p.libro.titulo }}</td>
           <td>{{ p.fechaPrestamo }}</td>
-          <td data-cy="estado-prestamo">{{ p.estado }}</td>
+          <td>{{ p.fechaVencimiento ?? '—' }}</td>
+          <td data-cy="estado-prestamo">
+            {{ p.estado }}
+            @if (estaVencido(p)) {
+              <span class="vencido" data-cy="prestamo-vencido">VENCIDO</span>
+            }
+          </td>
           <td>
             @if (p.estado === 'ACTIVO') {
               <button type="button" (click)="devolver(p)" data-cy="btn-devolver">Devolver</button>
@@ -79,7 +86,7 @@
         </tr>
       } @empty {
         <tr>
-          <td colspan="6">No hay préstamos registrados.</td>
+          <td colspan="7">No hay préstamos registrados.</td>
         </tr>
       }
     </tbody>
