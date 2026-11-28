@@ -27,10 +27,10 @@ jobs:
     name: Backend · mvn verify + JaCoCo
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Java 21 con caché de Maven
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -73,10 +73,10 @@ jobs:
     name: Frontend · lint + ng test + build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Node 22 con caché de npm
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -106,6 +106,49 @@ jobs:
           path: frontend/coverage
           retention-days: 7
 
+  compose:
+    name: Contenedores · docker compose + Postman
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Crear .env de prueba (contraseña aleatoria, no se guarda)
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+
+      - name: docker compose up -d --build
+        run: docker compose up -d --build
+
+      - name: Esperar al sistema (frontend -> nginx -> backend -> PostgreSQL)
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:4200/api/libros | grep -q '"isbn"'; then echo "listo en $((i*3)) s"; exit 0; fi
+            sleep 3
+          done
+          docker compose logs --tail 80
+          exit 1
+
+      - name: docker compose ps
+        run: |
+          docker compose ps
+          echo '### docker compose ps' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          docker compose ps --format 'table {{.Service}}	{{.Image}}	{{.Status}}	{{.Ports}}' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Colección Postman contra los contenedores (a través del frontend)
+        run: npx --yes newman@6 run postman/coleccion.json --env-var baseUrl=http://localhost:4200
+
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs --tail 200
+
+      - name: Apagar
+        if: always()
+        run: docker compose down -v
+
   sonarcloud:
     name: SonarCloud · quality gate
     needs: [backend, frontend]
@@ -113,7 +156,7 @@ jobs:
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0   # Sonar necesita el historial para el análisis de código nuevo
 
@@ -144,10 +187,10 @@ jobs:
     needs: backend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Java 21 con caché de Maven
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'

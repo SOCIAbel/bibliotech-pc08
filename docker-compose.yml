@@ -1,42 +1,54 @@
+# BiblioTech completo en local: PostgreSQL + backend (Spring Boot, perfil prod) + frontend (Angular en nginx).
+#   cp .env.example .env    (y cambiar la contraseña)
+#   docker compose up -d --build
+#   docker compose ps
+# Frontend: http://localhost:4200   API: http://localhost:8080/api/libros
 services:
   db:
-    image: postgres:17
+    image: postgres:17-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
 
   backend:
     build:
       context: ./backend
-    image: bibliotech-backend:v1
+    image: ghcr.io/${GHCR_OWNER:-sociabel}/bibliotech-backend:${VERSION:-local}
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
-    image: bibliotech-frontend:v1
+    image: ghcr.io/${GHCR_OWNER:-sociabel}/bibliotech-frontend:${VERSION:-local}
+    environment:
+      BACKEND_URL: http://backend:8080
     ports:
       - "4200:80"
     depends_on:
       - backend
+    restart: unless-stopped
 
 volumes:
   postgres_data:
