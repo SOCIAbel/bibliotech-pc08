@@ -78,13 +78,13 @@
             <stringProp name="JSONPostProcessor.defaultValues">SIN_ID</stringProp>
           </JSONPostProcessor>
           <hashTree/>
-          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Compartir id y ejecución">
-            <stringProp name="scriptLanguage">groovy</stringProp>
-            <stringProp name="script">props.put("libroId", vars.get("libroId")); props.put("ejecucion", String.valueOf(System.currentTimeMillis() % 100000000));</stringProp>
-            <stringProp name="cacheKey">true</stringProp>
-          </JSR223PostProcessor>
-          <hashTree/>
         </hashTree>
+        <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Compartir id del libro y número de ejecución">
+          <intProp name="ActionProcessor.action">1</intProp>
+          <intProp name="ActionProcessor.target">0</intProp>
+          <stringProp name="ActionProcessor.duration">${__setProperty(libroId,${libroId},)}${__setProperty(ejecucion,${__time(HHmmss,)},)}0</stringProp>
+        </TestAction>
+        <hashTree/>
       </hashTree>
 
       <!-- 2. Carga: usuarios concurrentes -->

@@ -53,6 +53,12 @@ jobs:
           path: apache-jmeter-${{ env.JMETER_VERSION }}
           key: jmeter-${{ env.JMETER_VERSION }}
 
+      - name: Java 17 para JMeter (Groovy 3 de JMeter 5.6.3 no soporta Java 25)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Instalar JMeter
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -69,6 +75,7 @@ jobs:
             -e -o resultados/reporte-html
 
       - name: Resumen (tiempo de respuesta y % de error)
+        shell: bash   # bash -eo pipefail: si resumen.py falla, el job falla aunque haya un tee
         run: |
           echo "### JMeter · ${USUARIOS} usuarios × ${ITERACIONES} iteraciones" >> "$GITHUB_STEP_SUMMARY"
           python3 performance/resumen.py resultados/resultados.jtl --markdown | tee -a "$GITHUB_STEP_SUMMARY" resultados/resumen.md
