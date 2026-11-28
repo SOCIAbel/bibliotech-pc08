@@ -1,6 +1,32 @@
 # BiblioTech V2 — PC08
 
-Sistema de gestión de préstamos de biblioteca (Spring Boot 4 + Angular 22 + PostgreSQL) y su **estrategia integral de pruebas** (Producto Académico · Unidad 1).
+Sistema de gestión de préstamos de biblioteca (Spring Boot 4 + Angular 22 + PostgreSQL), con su **estrategia integral de pruebas** (Unidad 1) y su **pipeline CI/CD con contenedores** (Unidad 2).
+
+## Pipeline CI/CD (Unidad 2)
+
+```
+feature/* ──PR──► develop ──PR (release)──► main ──etiqueta vX.Y.Z
+   │                 │                        │
+   └── ci.yml ───────┴── ci.yml ──────────────┴── cd.yml: CI completo → imágenes GHCR → Render (HTTPS)
+```
+
+| Etapa | Herramienta | Archivo |
+|---|---|---|
+| Flujo de ramas y revisión | Git Flow + pull requests, `main` protegida | `docs/politica-ramas.md` |
+| Compilar y probar | GitHub Actions (`mvn verify`, `ng test`, caché Maven/npm) | `.github/workflows/ci.yml` |
+| Cobertura y análisis estático | JaCoCo + SonarCloud (quality gate) | `sonar-project.properties` |
+| Escaneo de dependencias | Trivy | `docs/seguridad/escaneo-dependencias.md` |
+| Contenedores | Dockerfile multi-stage (backend y frontend) + Docker Compose | `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` |
+| Publicación de imágenes | GitHub Container Registry, versionado semántico | `.github/workflows/cd.yml` |
+| Despliegue | Render (blue-green, HTTPS) | `render.yaml`, `docs/estrategia-entrega.md` |
+| Rendimiento | Apache JMeter | `performance/`, `.github/workflows/rendimiento.yml` |
+
+Imágenes: `ghcr.io/sociabel/bibliotech-backend:<versión>` y `ghcr.io/sociabel/bibliotech-frontend:<versión>`.
+
+### Secretos y perfiles
+
+- Ningún secreto vive en el repositorio. En **GitHub Secrets** están `SONAR_TOKEN`, `RENDER_DEPLOY_HOOK_BACKEND` y `RENDER_DEPLOY_HOOK_FRONTEND`. Localmente, las contraseñas van en `.env`, que está en `.gitignore`; solo se versiona `.env.example`.
+- Perfiles de Spring: `dev` (PostgreSQL local, SQL visible), `prod` (contenedores y nube, todo por variables de entorno), `test` y `e2e` (H2 en memoria para pruebas).
 
 ## Estructura
 
@@ -71,11 +97,19 @@ npx cypress run
 npx newman run ../postman/coleccion.json      # o, con newman global: newman run postman/coleccion.json (desde la raíz)
 ```
 
-## Ejecución con Docker
+## Ejecución con Docker Compose
 
-1. Copia `.env.example` como `.env` y cambia la contraseña.
-2. `docker compose up -d --build`
-3. Frontend: `http://localhost:4200` · API: `http://localhost:8080/api/libros`
+```bash
+cp .env.example .env        # y cambia POSTGRES_PASSWORD
+docker compose up -d --build
+docker compose ps           # db, backend y frontend en estado running
+```
+
+Frontend: `http://localhost:4200` · API: `http://localhost:8080/api/libros`. Para detener: `docker compose down` (agrega `-v` para borrar los datos).
+
+Imágenes publicadas: `docker pull ghcr.io/sociabel/bibliotech-backend:v1.0.0` y `docker pull ghcr.io/sociabel/bibliotech-frontend:v1.0.0`.
+
+> En Windows, Docker Desktop necesita el componente **Plataforma de máquina virtual** (`wsl --install --no-distribution` como administrador y reiniciar).
 
 ## Documentación
 

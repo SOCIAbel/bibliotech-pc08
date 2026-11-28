@@ -6,7 +6,7 @@ Pruebas: `backend/src/test/java/upeu/bibliotech_v2/unitarias/RegistrarPrestamoCa
 ## 1. registrarPrestamo() — RN-03
 
 ```java
-Libro libro = libroRepository.findById(libroId).orElse(null);                      // 1
+Libro libro = libroRepository.buscarParaActualizar(libroId).orElse(null);                    // 1
 if (libro == null)                                         // D1                    // 1
     throw new RecursoNoEncontradoException("El libro no existe");                   // 2
 if (libro.getEjemplaresDisponibles() <= 0)                 // D2                    // 3
@@ -51,7 +51,7 @@ Decisiones derivadas de la regla “el préstamo debe existir y estar ACTIVO”:
 - **D2**: ¿el préstamo está ACTIVO?
 
 ```java
-Prestamo prestamo = prestamoRepository.findById(prestamoId).orElse(null);   // 1
+Prestamo prestamo = prestamoRepository.buscarParaActualizar(prestamoId).orElse(null);   // 1
 if (prestamo == null)                                   // D1               // 1
     throw new RecursoNoEncontradoException("El préstamo no existe");        // 2
 if (!ACTIVO.equals(prestamo.getEstado()))               // D2               // 3

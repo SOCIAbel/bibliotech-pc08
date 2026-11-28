@@ -42,7 +42,7 @@ class RegistrarPrestamoCaminoBasicoTest {
     }
 
     private void libro(int ejemplares) {
-        when(libroRepository.findById(1L))
+        when(libroRepository.buscarParaActualizar(1L))
                 .thenReturn(Optional.of(new Libro("978-1", "Java", "Autor", ejemplares)));
     }
 
@@ -55,7 +55,7 @@ class RegistrarPrestamoCaminoBasicoTest {
     @DisplayName("C1: 1-D1(V)-2 · el libro no existe")
     void c1_libroNoExiste() {
         // Arrange
-        when(libroRepository.findById(1L)).thenReturn(Optional.empty());
+        when(libroRepository.buscarParaActualizar(1L)).thenReturn(Optional.empty());
         // Act + Assert
         assertThrows(RecursoNoEncontradoException.class, () -> servicio.registrarPrestamo(1L, 1L));
     }

@@ -1,8 +1,10 @@
 package upeu.bibliotech_v2.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Table(name = "estudiantes")
 public class Estudiante {
 

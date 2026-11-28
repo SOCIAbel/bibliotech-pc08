@@ -1,0 +1,55 @@
+# Blueprint de Render para BiblioTech (plan gratuito, HTTPS automático en *.onrender.com).
+# Render crea la base de datos y los dos servicios web a partir de las imágenes publicadas en GHCR.
+# Los despliegues posteriores los dispara el workflow cd.yml con los deploy hooks.
+databases:
+  - name: bibliotech-db
+    plan: free
+    databaseName: bibliotech_db
+    user: bibliotech
+
+services:
+  - type: web
+    name: bibliotech-sociabel-api
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/sociabel/bibliotech-backend:latest
+    healthCheckPath: /api/libros
+    autoDeploy: false
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_HOST
+        fromDatabase:
+          name: bibliotech-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: bibliotech-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: bibliotech-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: bibliotech-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: bibliotech-db
+          property: password
+
+  - type: web
+    name: bibliotech-sociabel
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/sociabel/bibliotech-frontend:latest
+    autoDeploy: false
+    envVars:
+      # URL pública (HTTPS) del backend; nginx reenvía /api hacia ella
+      - key: BACKEND_URL
+        value: https://bibliotech-sociabel-api.onrender.com
