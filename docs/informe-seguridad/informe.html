@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Evaluación de riesgos de seguridad · OWASP Top 10:2025 · BiblioTech</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.8pt; line-height: 1.36; color: #1d2733; margin: 0; }
+  h2 { font-size: 13pt; color: #173b67; border-bottom: 2px solid #173b67; padding-bottom: 2px; margin: 12px 0 6px; break-after: avoid; }
+  h2.salto { break-before: page; margin-top: 0; }
+  h3 { font-size: 10.6pt; color: #173b67; margin: 8px 0 3px; break-after: avoid; }
+  p { margin: 0 0 6px; }
+  ul, ol { margin: 0 0 6px; padding-left: 18px; }
+  li { margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 3px 0 8px; font-size: 8.7pt; break-inside: avoid; }
+  th { background: #173b67; color: #fff; text-align: left; padding: 3px 6px; font-weight: 600; }
+  th a { color: #fff; }
+  th code { background: rgba(255,255,255,.18); color: #fff; }
+  td { border-bottom: 1px solid #d5dbe3; padding: 3px 6px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; }
+  code { background: #eef1f5; padding: 0 2px; border-radius: 2px; }
+  pre { background: #f3f5f8; border-left: 3px solid #173b67; padding: 5px 8px; margin: 3px 0 8px; white-space: pre; line-height: 1.27; break-inside: avoid; overflow: hidden; }
+  pre .mal { color: #a71d2a; font-weight: bold; }
+  pre .ok { color: #1e7b34; font-weight: bold; }
+  pre .com { color: #6a7785; }
+  figure { margin: 4px 0 8px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #ccd3dc; }
+  figcaption { font-size: 8pt; color: #555; margin-top: 1px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-items: start; }
+  .nota { background: #eef4fb; border-left: 3px solid #1769aa; padding: 5px 8px; font-size: 9pt; margin: 5px 0 8px; break-inside: avoid; }
+  .alerta { background: #fff6e5; border-left: 3px solid #b8860b; padding: 5px 8px; font-size: 9pt; margin: 5px 0 8px; break-inside: avoid; }
+  .ok { color: #1e7b34; font-weight: bold; }
+  .mal { color: #a71d2a; font-weight: bold; }
+  .med { color: #a35c00; font-weight: bold; }
+  .rotulo { display: inline-block; font-size: 8pt; font-weight: bold; color: #fff; background: #173b67; border-radius: 3px; padding: 0 5px; margin-right: 4px; }
+  .portada { height: 266mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; padding: 16mm 8mm 4mm; break-after: page; }
+  .portada .inst { font-size: 15pt; font-weight: bold; color: #173b67; letter-spacing: .5px; }
+  .portada .sub { font-size: 11.5pt; margin-top: 4px; }
+  .portada .titulo { font-size: 23pt; font-weight: bold; color: #173b67; margin: 10px 0; line-height: 1.2; }
+  .portada .producto { font-size: 12pt; color: #444; }
+  .portada table { width: 88%; margin: 0 auto; font-size: 10.5pt; }
+  .portada td { border-bottom: 1px solid #d5dbe3; text-align: left; padding: 6px 8px; background: none !important; }
+  .portada td:first-child { font-weight: bold; color: #173b67; width: 28%; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <div>
+    <div class="inst">UNIVERSIDAD PERUANA UNIÓN</div>
+    <div class="sub">Facultad de Ingeniería y Arquitectura</div>
+    <div class="sub">E.P. Ingeniería de Sistemas</div>
+  </div>
+  <div>
+    <div class="producto">EVALUACIÓN DE RIESGOS DE SEGURIDAD · OWASP TOP 10:2025</div>
+    <div class="titulo">Seguridad de BiblioTech:<br>A01, A02, A03, A05 y A10</div>
+    <div class="producto">Explicación, ubicación, control y verificación de cada riesgo</div>
+  </div>
+  <table>
+    <tr><td>Curso</td><td>Pruebas y Despliegue del Software</td></tr>
+    <tr><td>Docente</td><td>Dayvis Victor Farfan Gavancho</td></tr>
+    <tr><td>Integrante</td><td>Abel Josue Colquehuanca Humpiri</td></tr>
+    <tr><td>Repositorio</td><td><a href="https://github.com/SOCIAbel/bibliotech-pc08">https://github.com/SOCIAbel/bibliotech-pc08</a></td></tr>
+    <tr><td>Pull Request</td><td><a href="https://github.com/SOCIAbel/bibliotech-pc08/pull/13">https://github.com/SOCIAbel/bibliotech-pc08/pull/13</a></td></tr>
+    <tr><td>Verificación en CI</td><td><a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46341436850">CI #46341436850</a> · <a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46341436858">JMeter #46341436858</a></td></tr>
+    <tr><td>Aplicación revisada</td><td><a href="https://bibliotech-sociabel.onrender.com">https://bibliotech-sociabel.onrender.com</a></td></tr>
+    <tr><td>Fecha</td><td>Noviembre de 2026</td></tr>
+  </table>
+  <div class="sub" style="font-size:9.5pt;color:#666">Lima – Perú</div>
+</section>
+
+<!-- ============ 1 ============ -->
+<h2 style="margin-top:0">1. Alcance, método y resumen</h2>
+<p><b>Alcance.</b> Se revisó el repositorio <code>SOCIAbel/bibliotech-pc08</code> (rama <code>develop</code>, commit <code>f453347</code>) y su despliegue en Render. El sistema tiene estas piezas:</p>
+<ul>
+  <li><b>Backend:</b> Spring Boot 4.0.8 con Java 21.</li>
+  <li><b>Frontend:</b> Angular 22, servido por nginx.</li>
+  <li><b>Base de datos:</b> PostgreSQL.</li>
+  <li><b>Infraestructura:</b> imágenes Docker en GHCR y pipeline de GitHub Actions.</li>
+</ul>
+<p><b>Método.</b> Se siguieron cuatro pasos:</p>
+<ol>
+  <li><b>Revisión estática:</b> código, configuración y dependencias.</li>
+  <li><b>Pruebas dinámicas antes de los cambios:</b> peticiones sin credenciales a la API publicada, el 29/11/2026 a las 20:52 (hora de Lima).</li>
+  <li><b>Implementación:</b> los controles faltantes se programaron en la rama <code>feature/seguridad-owasp</code>.</li>
+  <li><b>Verificación automatizada:</b> JUnit/MockMvc, Vitest, Newman y Cypress, más una verificación de seguridad en el CI contra los contenedores con PostgreSQL real.</li>
+</ol>
+<p>Se aplicó el criterio visto en clase: <b>reportado no significa explotable</b>. Por eso cada hallazgo indica si se comprobó con una petición real o solo lo reportó una herramienta.</p>
+<table>
+  <tr><th style="width:14%">Riesgo</th><th style="width:31%">Situación inicial (comprobada)</th><th style="width:33%">Control implementado o encontrado</th><th>Verificación</th></tr>
+  <tr><td><b>A01</b> Control de acceso roto</td><td><span class="mal">Comprobado:</span> sin autenticación; <code>GET /api/estudiantes</code> devolvía DNI y nombres a cualquiera.</td><td>Spring Security con roles <code>BIBLIOTECARIO</code>/<code>ASISTENTE</code>, denegar por defecto, inicio de sesión en Angular.</td><td>10 pruebas IT, Newman, Cypress y CI: <span class="ok">401/403</span></td></tr>
+  <tr><td><b>A02</b> Configuración incorrecta</td><td><span class="med">Parcial:</span> secretos ya por variables de entorno, pero se revelaba <code>nginx/1.29.8</code>, faltaban HSTS y las cabeceras en la API, y no había cuentas.</td><td>Claves solo por entorno (mínimo 12 caracteres, falla cerrada), cabeceras en la API y en nginx, <code>server_tokens off</code>.</td><td>Prueba de cabeceras y verificación en CI: <span class="ok">OK</span></td></tr>
+  <tr><td><b>A03</b> Cadena de suministro</td><td><span class="med">Reportado:</span> 2 dependencias HIGH en producción (<code>@angular/router</code>, <code>zod</code>).</td><td>Angular 22.3.0 y zod 4.6.7, <i>gate</i> de <code>npm audit</code>, Dependabot, Trivy (ya existía).</td><td><code>npm audit --omit=dev</code>: <span class="ok">0 vulnerabilidades</span></td></tr>
+  <tr><td><b>A05</b> Inyección</td><td><span class="ok">No explotable:</span> consultas parametrizadas e ids tipados; el DNI aceptaba cualquier texto.</td><td>Listas blancas de DNI (8 dígitos) e ISBN; Angular escapa el HTML.</td><td>5 pruebas IT y 13 unitarias: <span class="ok">400 o texto inerte</span></td></tr>
+  <tr><td><b>A10</b> Condiciones excepcionales</td><td><span class="mal">Comprobado:</span> respuestas de error no uniformes y un ISBN de 25 caracteres que se aceptaba en producción y que con PostgreSQL de compose termina en 500.</td><td>Manejador global (400/404/409/415/500), 500 genérico con código de seguimiento, límites de longitud y <i>rollback</i>.</td><td>4 pruebas IT, Newman y CI: <span class="ok">códigos correctos</span></td></tr>
+</table>
+
+<!-- ============ 2 · A01 ============ -->
+<h2>2. A01 – Control de acceso roto</h2>
+<h3><span class="rotulo">Explicación</span>¿Qué significa y qué impacto tendría en la biblioteca?</h3>
+<p>El control de acceso decide <b>quién puede hacer qué</b>. Se rompe cuando una persona sin identificarse, o con un rol insuficiente, puede leer o modificar datos. En BiblioTech, cualquier persona con la URL de la API podía:</p>
+<ul>
+  <li><b>Ver datos personales:</b> consultar el DNI y el nombre de todos los estudiantes.</li>
+  <li><b>Alterar el inventario:</b> registrar préstamos a nombre de otro estudiante, agotando los ejemplares, o registrar devoluciones falsas.</li>
+  <li><b>Cambiar el catálogo:</b> registrar libros sin autorización.</li>
+</ul>
+<p>Además, ninguna operación quedaba atribuida a un responsable.</p>
+<h3><span class="rotulo">Ubicación</span>¿Dónde se revisó?</h3>
+<ul>
+  <li><b>Dependencias:</b> <code>backend/pom.xml</code> no tenía Spring Security.</li>
+  <li><b>Controladores:</b> <code>EstudianteController</code>, <code>LibroController</code> y <code>PrestamoController</code>.</li>
+  <li><b>Endpoints:</b> <code>GET/POST /api/estudiantes</code>, <code>POST /api/libros</code>, <code>GET/POST /api/prestamos</code> y <code>PUT /api/prestamos/{id}/devolucion</code>.</li>
+  <li><b>Frontend:</b> <code>app.config.ts</code> (sin interceptor de autenticación).</li>
+</ul>
+<h3><span class="rotulo">Control</span>¿Qué protección se implementó?</h3>
+<p><b>Encontrado:</b> ningún control de acceso. Que el frontend y la API compartan origen detrás de nginx no es autenticación: <code>curl</code> o Postman llaman a la API directamente.</p>
+<p><b>Implementado</b> en <code>seguridad/SeguridadConfig.java</code>: Spring Security sin estado, con HTTP Basic y denegación por defecto. Las reglas son:</p>
+<table>
+  <tr><th style="width:44%">Operación</th><th style="width:18%">Anónimo</th><th style="width:18%">ASISTENTE</th><th>BIBLIOTECARIO</th></tr>
+  <tr><td>Consultar el catálogo (<code>GET /api/libros</code>, <code>/api/libros/{id}</code>)</td><td class="ok">sí</td><td class="ok">sí</td><td class="ok">sí</td></tr>
+  <tr><td>Consultar estudiantes y préstamos; registrar préstamo y devolución</td><td class="mal">401</td><td class="ok">sí</td><td class="ok">sí</td></tr>
+  <tr><td>Registrar libros y estudiantes</td><td class="mal">401</td><td class="mal">403</td><td class="ok">sí</td></tr>
+  <tr><td>Cualquier otra ruta o método (p. ej. <code>DELETE /api/libros/1</code>)</td><td class="mal">401</td><td class="mal">403</td><td class="mal">403</td></tr>
+</table>
+<ul>
+  <li><b>Claves:</b> se guardan con BCrypt. Como HTTP Basic envía las credenciales en cada petición, <code>ProveedorConCache</code> recuerda durante 5 minutos las que ya pasaron BCrypt. Solo guarda su huella SHA-256, nunca la clave, y las credenciales incorrectas siempre vuelven a BCrypt.</li>
+  <li><b>Respuestas 401 y 403:</b> en JSON (<code>{"mensaje": ...}</code>) y <b>sin</b> la cabecera <code>WWW-Authenticate</code>. Así el navegador no guarda credenciales por su cuenta y no hace falta protección CSRF: no hay cookies de sesión.</li>
+  <li><b>En Angular:</b> el componente <code>InicioSesion</code> valida contra <code>GET /api/sesion</code>. Un <i>interceptor</i> agrega la cabecera <code>Authorization</code> solo a las peticiones a <code>/api/</code>, nunca a otros dominios.</li>
+</ul>
+<h3><span class="rotulo">Verificación</span>Esperado, ocurrido y evidencia</h3>
+<table>
+  <tr><th style="width:33%">Prueba</th><th style="width:18%">Esperado</th><th style="width:19%">Antes (producción)</th><th>Después (pruebas y CI)</th></tr>
+  <tr><td><code>GET /api/estudiantes</code> sin credenciales</td><td>401</td><td class="mal">200 + DNI de 3 estudiantes</td><td class="ok">401 · <code>anonimoNoVeEstudiantes</code></td></tr>
+  <tr><td><code>POST /api/prestamos</code> sin credenciales</td><td>401, stock intacto</td><td class="mal">404 “El libro no existe” (llegó a la lógica)</td><td class="ok">401 y 0 préstamos · <code>anonimoNoRegistraPrestamos</code></td></tr>
+  <tr><td>Clave incorrecta</td><td>401</td><td>—</td><td class="ok">401 · <code>claveIncorrecta</code></td></tr>
+  <tr><td><code>POST /api/libros</code> como ASISTENTE</td><td>403, sin libro nuevo</td><td>—</td><td class="ok">403 · <code>asistenteNoRegistraLibros</code></td></tr>
+  <tr><td><code>POST /api/prestamos</code> como ASISTENTE · <code>POST /api/libros</code> como BIBLIOTECARIO</td><td>201</td><td>—</td><td class="ok">201 · 201</td></tr>
+  <tr><td>Ruta no declarada (<code>DELETE</code>) como BIBLIOTECARIO</td><td>403</td><td>—</td><td class="ok">403 · <code>rutaNoDeclaradaSeDeniega</code></td></tr>
+</table>
+<pre><span class="com"># Antes: petición anónima a la API publicada (29/11/2026 20:52, hora de Lima)</span>
+$ curl -i https://bibliotech-sociabel-api.onrender.com/api/estudiantes
+<span class="mal">HTTP/1.1 200 OK</span>
+[{"dni":"70000001","nombre":"Juan Perez","estado":"ACTIVO","id":1},{"dni":"70000002",...},{"dni":"70000003",...}]
+
+<span class="com"># Después: misma petición contra el backend con el control (perfil e2e local y contenedores del CI)</span>
+<span class="ok">HTTP/1.1 401</span>
+X-Content-Type-Options: nosniff · X-Frame-Options: DENY · Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+{"mensaje":"Debe iniciar sesión para realizar esta operación"}</pre>
+<div class="dos">
+  <figure><img src="../capturas/seguridad/a01-1-sin-sesion-prestamos.png"><figcaption>Figura 1. Sin sesión, la pantalla Préstamos no recibe estudiantes ni préstamos y muestra el 401 del backend.</figcaption></figure>
+  <figure><img src="../capturas/seguridad/a01-3-asistente-403.png"><figcaption>Figura 2. Con sesión de ASISTENTE, registrar un libro termina en 403 “No tiene permiso para realizar esta operación”.</figcaption></figure>
+</div>
+<p><b>Conclusión A01:</b> la vulnerabilidad estaba <b>comprobada</b> y quedó corregida. Las 10 pruebas de <code>ControlAccesoIT</code> usan las cuentas reales (BCrypt), sin simular la autenticación. El CI repite las comprobaciones contra los contenedores (sección 7).</p>
+
+<!-- ============ 3 · A02 ============ -->
+<h2>3. A02 – Configuración de seguridad incorrecta</h2>
+<h3><span class="rotulo">Explicación</span>¿Qué significa y qué impacto tendría en la biblioteca?</h3>
+<p>Este riesgo aparece cuando un sistema seguro en su código se despliega con valores inseguros, por ejemplo:</p>
+<ul>
+  <li>claves escritas en el repositorio;</li>
+  <li>trazas de error visibles;</li>
+  <li>versiones del servidor expuestas;</li>
+  <li>cabeceras de protección ausentes o cuentas creadas con claves por defecto.</li>
+</ul>
+<p>Para la biblioteca, una clave de base de datos publicada permitiría leer o borrar estudiantes y préstamos. Revelar la versión de nginx facilita buscar fallas conocidas de esa versión, y la falta de HSTS permite degradar la conexión a HTTP en redes públicas.</p>
+<h3><span class="rotulo">Ubicación</span>¿Dónde se revisó?</h3>
+<ul>
+  <li><b>Propiedades:</b> <code>application.properties</code>, <code>application-prod.properties</code> y <code>application-dev.properties</code>.</li>
+  <li><b>Secretos y entorno:</b> <code>.gitignore</code>, <code>.env.example</code>, <code>docker-compose.yml</code>, <code>render.yaml</code> y GitHub Secrets.</li>
+  <li><b>Contenedores:</b> <code>backend/Dockerfile</code> (usuario de ejecución) y <code>frontend/nginx.conf.template</code> (cabeceras).</li>
+  <li><b>Respuestas reales:</b> las cabeceras HTTP que devuelven el frontend y la API en producción.</li>
+</ul>
+<h3><span class="rotulo">Control</span>Protecciones encontradas e implementadas</h3>
+<table>
+  <tr><th style="width:50%">Encontrado (ya existía)</th><th>Implementado en este trabajo</th></tr>
+  <tr><td>
+    <ul style="margin:0">
+      <li>Credenciales de BD solo por variables de entorno (<code>${DB_PASSWORD}</code>); el perfil <code>prod</code> no tiene valores por defecto.</li>
+      <li><code>.env</code> en <code>.gitignore</code>; nunca estuvo en el historial.</li>
+      <li>Secretos de CI/CD en GitHub Secrets (Sonar, <i>deploy hooks</i>).</li>
+      <li><code>server.error.include-stacktrace=never</code> y <code>include-message=never</code> en <code>prod</code>; <code>show-sql=false</code>.</li>
+      <li>Backend ejecutado con un usuario sin privilegios (<code>USER bibliotech</code>) e imagen solo con JRE.</li>
+      <li>PostgreSQL sin puerto publicado en compose.</li>
+    </ul></td><td>
+    <ul style="margin:0">
+      <li>Cuentas del personal solo por <code>BIBLIOTECARIO_CLAVE</code> y <code>ASISTENTE_CLAVE</code>, <b>sin valor por defecto</b>. Una clave ausente o de menos de 12 caracteres deja la cuenta sin crear: <b>falla cerrada</b>.</li>
+      <li>En Render, esas claves se declaran con <code>sync: false</code>: se escriben en el panel, no en Git.</li>
+      <li>La API envía <code>X-Content-Type-Options</code>, <code>X-Frame-Options: DENY</code> y <code>Cache-Control: no-store</code>, porque los datos personales no deben quedar en caché.</li>
+      <li>nginx: <code>server_tokens off</code>, <code>Strict-Transport-Security</code> y <code>Permissions-Policy</code>.</li>
+      <li>En CI las claves se generan al azar en cada ejecución (<code>openssl rand</code>).</li>
+    </ul></td></tr>
+</table>
+<h3><span class="rotulo">Verificación</span>Esperado, ocurrido y evidencia</h3>
+<p><b>Esperado:</b> ninguna clave real en archivos versionados, cabeceras de seguridad presentes y ninguna versión de software visible.</p>
+<p><b>Ocurrido:</b></p>
+<ul>
+  <li><code>git ls-files .env</code> y <code>git log --all -- .env</code> no devuelven nada.</li>
+  <li><code>git grep "password="</code> solo encuentra variables (<code>${DB_PASSWORD}</code>) y el valor de ejemplo de <code>.env.example</code>.</li>
+  <li>La clave débil <code>123456</code> de la plantilla original sí estuvo en el historial y se retiró en el commit <code>205b42b</code>. Debe considerarse comprometida; la base de datos de Render usa otra clave, generada por Render.</li>
+</ul>
+<pre><span class="com"># Antes: cabeceras en producción (curl -I)</span>
+frontend: x-content-type-options: nosniff · x-frame-options: DENY · <span class="mal">x-render-origin-server: nginx/1.29.8</span> · <span class="mal">sin Strict-Transport-Security</span>
+API:      <span class="mal">sin X-Content-Type-Options, sin X-Frame-Options, sin Cache-Control</span>
+<span class="com"># Después: API (prueba cabecerasDeSeguridad) y nginx (verificación en el CI, sección 7)</span>
+API:      <span class="ok">X-Content-Type-Options: nosniff · X-Frame-Options: DENY · Cache-Control: no-cache, no-store, max-age=0</span>
+frontend: <span class="ok">Strict-Transport-Security: max-age=31536000 · Server: nginx</span> (sin versión) · Permissions-Policy</pre>
+<p><b>Conclusión A02:</b> la configuración de secretos ya era correcta. Se corrigieron las fugas de versión, las cabeceras ausentes y la falta de una política de claves. La falla cerrada es intencional: si en Render no se define la clave, la API publicada <b>solo permite consultar el catálogo</b>; nunca queda abierta.</p>
+
+<!-- ============ 4 · A03 ============ -->
+<h2>4. A03 – Fallas en la cadena de suministro de software</h2>
+<h3><span class="rotulo">Explicación</span>¿Qué significa y qué impacto tendría en la biblioteca?</h3>
+<p>BiblioTech depende de piezas que no escribió el equipo:</p>
+<ul>
+  <li>bibliotecas Maven y npm;</li>
+  <li>imágenes base de Docker;</li>
+  <li>acciones de GitHub que compilan y publican las imágenes.</li>
+</ul>
+<p>Una dependencia vulnerable o manipulada puede causar una denegación de servicio, porque el catálogo deja de responder, o introducir código malicioso en la imagen que se despliega en Render.</p>
+<h3><span class="rotulo">Ubicación</span>¿Dónde se revisó?</h3>
+<ul>
+  <li><b>Backend:</b> <code>backend/pom.xml</code> (versiones gestionadas por Spring Boot y sobrescritas para Tomcat y Jackson).</li>
+  <li><b>Frontend:</b> <code>frontend/package.json</code> y <code>package-lock.json</code>.</li>
+  <li><b>Imágenes:</b> <code>backend/Dockerfile</code> y <code>frontend/Dockerfile</code>.</li>
+  <li><b>Pipeline:</b> <code>.github/workflows/ci.yml</code> y <code>cd.yml</code>, y GHCR.</li>
+</ul>
+<h3><span class="rotulo">Control</span>Protecciones encontradas e implementadas</h3>
+<p><b>Encontrado (Unidad 2):</b></p>
+<ul>
+  <li><b>Trivy:</b> el job <i>Seguridad · escaneo de dependencias</i> falla si hay una vulnerabilidad CRITICAL con corrección. En la ejecución <a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46173443544">46173443544</a> detectó CVE de Tomcat y Jackson. Se fijaron <code>tomcat.version=11.0.25</code> y <code>jackson-bom.version=3.1.7</code>, y la ejecución <a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46173974396">46173974396</a> pasó.</li>
+  <li><b>Instalación reproducible:</b> <code>package-lock.json</code> con hashes de integridad y <code>npm ci</code>.</li>
+  <li><b>Permisos mínimos:</b> <code>permissions: contents: read</code>; se publica con el token temporal <code>GITHUB_TOKEN</code>.</li>
+  <li><b>Imágenes:</b> solo el pipeline las construye, después de pasar el CI.</li>
+</ul>
+<p><b>Implementado:</b></p>
+<ul>
+  <li><b>Angular:</b> actualizado de 22.2.0 a 22.3.0.</li>
+  <li><b>zod:</b> forzado a ≥ 4.6.6 con <code>overrides</code>, porque es transitiva de <code>@angular/forms</code>.</li>
+  <li><b>Gate en el CI:</b> paso <code>npm audit --omit=dev --audit-level=high</code>.</li>
+  <li><b>Dependabot</b> (<code>.github/dependabot.yml</code>): revisión semanal de Maven, npm, imágenes Docker y GitHub Actions, con PR agrupados hacia <code>develop</code> que pasan por el CI completo.</li>
+</ul>
+<h3><span class="rotulo">Verificación</span>Esperado, ocurrido y evidencia</h3>
+<p><b>Esperado:</b> cero vulnerabilidades HIGH o CRITICAL en las dependencias que se despliegan.</p>
+<pre><span class="com"># Antes (frontend, dependencias de producción)</span>
+$ npm audit --omit=dev
+@angular/router 22.0.0 - 22.2.0  <span class="mal">Severity: high</span>  GHSA-62vg-58rm-qff7, GHSA-57xq-rjx2-v5xh (DoS en SSR)
+zod &lt;4.6.6                        <span class="mal">Severity: high</span>  GHSA-mrhx-c7xc-m3w5 (agotamiento de memoria)
+<span class="mal">2 high severity vulnerabilities</span>
+<span class="com"># Después</span>
+$ npm audit --omit=dev
+<span class="ok">found 0 vulnerabilities</span></pre>
+<p><b>Análisis de explotabilidad:</b></p>
+<ul>
+  <li><b>Router:</b> los dos avisos afectan solo al renderizado en servidor (SSR). BiblioTech es una SPA estática servida por nginx, así que estaban <b>reportados pero no eran explotables</b>. Igual se actualizó, porque la herramienta demuestra que el componente afectado estaba en la cadena.</li>
+  <li><b>Dependencias de desarrollo:</b> <code>npm audit</code> completo aún reporta 13 avisos (3 HIGH) en herramientas de compilación: el servidor MCP de <code>@angular/cli</code>, <code>undici</code> y <code>minimatch</code>. No llegan a producción, porque la imagen final solo contiene nginx y los archivos compilados (Dockerfile multi-stage). Dependabot los irá proponiendo.</li>
+</ul>
+
+<!-- ============ 5 · A05 ============ -->
+<h2>5. A05 – Inyección</h2>
+<h3><span class="rotulo">Explicación</span>¿Qué significa y qué impacto tendría en la biblioteca?</h3>
+<p>Hay inyección cuando un dato del usuario se interpreta como parte de un comando, sea una consulta SQL o un script en el navegador:</p>
+<ul>
+  <li><b>Inyección SQL:</b> un DNI como <code>' OR '1'='1</code> podría devolver o borrar todos los estudiantes.</li>
+  <li><b>Script en un título:</b> un libro titulado <code>&lt;script&gt;…&lt;/script&gt;</code> podría ejecutarse en el navegador del bibliotecario y robar su sesión.</li>
+</ul>
+<h3><span class="rotulo">Ubicación</span>¿Dónde se revisó?</h3>
+<ul>
+  <li><b>Repositorios:</b> <code>LibroRepository</code>, <code>EstudianteRepository</code> y <code>PrestamoRepository</code>.</li>
+  <li><b>Entrada de datos:</b> <code>PrestamoRequest</code> (<code>Long estudianteId, Long libroId</code>), <code>ValidadorEstudiante</code> y <code>ValidadorLibro</code>.</li>
+  <li><b>Endpoints:</b> <code>POST /api/estudiantes</code>, <code>POST /api/libros</code>, <code>POST /api/prestamos</code> y <code>GET /api/libros/{id}</code>.</li>
+  <li><b>Plantillas Angular:</b> <code>libros.html</code> y <code>prestamos.html</code>.</li>
+</ul>
+<h3><span class="rotulo">Control</span>Protecciones encontradas e implementadas</h3>
+<p><b>Encontrado:</b></p>
+<ul>
+  <li><b>Sin SQL concatenado:</b> el acceso a datos usa métodos derivados de Spring Data (<code>existsByDni</code>, <code>countByEstudianteIdAndEstado</code>…) y dos JPQL con parámetro enlazado (<code>where l.id = :id</code>). La búsqueda de <code>nativeQuery</code>, <code>JdbcTemplate</code> o <code>Statement</code> en <code>backend/src/main</code> no devolvió nada.</li>
+  <li><b>Ids tipados:</b> los ids son <code>Long</code>, así que un texto no llega a la consulta.</li>
+  <li><b>Escape en Angular:</b> la interpolación <code>{{ }}</code> escapa el HTML y no hay <code>innerHTML</code>.</li>
+</ul>
+<p><b>Implementado:</b> listas blancas. El DNI debe tener exactamente 8 dígitos (<code>\d{8}</code>); antes aceptaba cualquier texto. El ISBN solo admite letras, dígitos y guiones, con un máximo de 20 (<code>[0-9A-Za-z-]{1,20}</code>).</p>
+<h3><span class="rotulo">Verificación</span>Esperado, ocurrido y evidencia</h3>
+<p><b>Esperado:</b> ninguna carga se ejecuta. Se rechaza con 400 o se guarda como texto inerte.</p>
+<table>
+  <tr><th style="width:42%">Carga (prueba <code>InyeccionIT</code>)</th><th style="width:26%">Resultado</th><th>Qué demuestra</th></tr>
+  <tr><td><code>"estudianteId": "1 OR 1=1"</code></td><td class="ok">400, 0 préstamos</td><td>El tipo <code>Long</code> corta la carga antes del servicio.</td></tr>
+  <tr><td><code>GET /api/libros/1 OR 1=1</code></td><td class="ok">400</td><td>No devuelve todos los libros.</td></tr>
+  <tr><td>DNI <code>' OR '1'='1</code></td><td class="ok">400 “exactamente 8 dígitos”</td><td>Lista blanca; no se crea el estudiante.</td></tr>
+  <tr><td>ISBN <code>978' OR '1'='1</code></td><td class="ok">400</td><td>Lista blanca del ISBN.</td></tr>
+  <tr><td>Título <code>x'); DROP TABLE libros;--</code> y autor <code>&lt;script&gt;alert(1)&lt;/script&gt;</code></td><td class="ok">201, guardados como texto</td><td>La tabla <code>libros</code> sigue existiendo (el GET posterior lista 2 libros): la consulta es parametrizada.</td></tr>
+</table>
+<p>En producción, antes de los cambios, <code>"estudianteId":"1 OR 1=1"</code> ya devolvía 400. La URL <code>/api/libros/1 OR 1=1</code> la bloqueó el firewall de Render/Cloudflare (403 “Blocked”) antes de llegar a la aplicación. Es una capa externa útil, pero la aplicación no debe depender de ella; por eso las pruebas verifican el 400 de la propia API.</p>
+<p><b>Conclusión A05:</b> en el alcance revisado la inyección <b>no es explotable</b>. Las listas blancas reducen la superficie y las pruebas de regresión evitan que una consulta concatenada futura pase desapercibida.</p>
+
+<!-- ============ 6 · A10 ============ -->
+<h2>6. A10 – Mal manejo de condiciones excepcionales</h2>
+<h3><span class="rotulo">Explicación</span>¿Qué significa y qué impacto tendría en la biblioteca?</h3>
+<p>Se trata de cómo responde el sistema ante lo inesperado: datos mal formados, valores fuera de rango o una falla a mitad de una operación. Un mal manejo puede:</p>
+<ul>
+  <li>devolver códigos engañosos o un 500 ante errores del usuario;</li>
+  <li>filtrar trazas o SQL que ayudan a un atacante;</li>
+  <li>dejar datos inconsistentes, por ejemplo un ejemplar descontado sin préstamo registrado.</li>
+</ul>
+<p>En una biblioteca eso se traduce en stock incorrecto y en mensajes que el bibliotecario no entiende.</p>
+<h3><span class="rotulo">Ubicación</span>¿Dónde se revisó?</h3>
+<ul>
+  <li><b>Errores HTTP:</b> <code>exception/ManejadorErrores.java</code>.</li>
+  <li><b>Transacciones:</b> <code>service/PrestamoService.java</code> (<code>@Transactional</code> y bloqueo pesimista).</li>
+  <li><b>Validación:</b> <code>service/ValidadorLibro.java</code>.</li>
+  <li><b>Configuración:</b> <code>application-prod.properties</code>.</li>
+  <li><b>Esquema:</b> <code>database/init.sql</code> (<code>isbn VARCHAR(20)</code>) frente al esquema que Hibernate crea en Render (<code>VARCHAR(255)</code>).</li>
+</ul>
+<h3><span class="rotulo">Control</span>Protecciones encontradas e implementadas</h3>
+<p><b>Encontrado:</b></p>
+<ul>
+  <li>Las excepciones de dominio ya devolvían 400, 404 y 409 con <code>{"mensaje"}</code>.</li>
+  <li>El perfil <code>prod</code> oculta trazas y mensajes.</li>
+  <li>El préstamo es transaccional.</li>
+</ul>
+<p><b>Faltaba:</b></p>
+<ul>
+  <li>Todo lo que no fuera de dominio (JSON mal formado, ids con texto, restricciones de la base de datos, fallas imprevistas) caía en la respuesta genérica de Spring, con otro formato.</li>
+  <li>No había límites de longitud: un ISBN de 25 caracteres <b>se aceptó en producción</b> (201; el libro de prueba id 19 quedó en el catálogo) porque allí la columna mide 255. En los contenedores, que usan <code>init.sql</code> con <code>VARCHAR(20)</code>, el mismo dato termina en un error de la base de datos. El comportamiento dependía del entorno.</li>
+</ul>
+<p><b>Implementado:</b></p>
+<ul>
+  <li><b>Manejador para cada condición:</b> JSON ilegible → 400, tipo incorrecto → 400, integridad → 409, 404/405/415 de Spring con su código y mensaje uniforme.</li>
+  <li><b>Último recurso:</b> un 500 genérico con <b>código de seguimiento</b>. La traza completa va solo al log, con el mismo código.</li>
+  <li><b>Validación antes de la base de datos:</b> ISBN de 20 caracteres como máximo; título, autor y nombre de 255.</li>
+</ul>
+<h3><span class="rotulo">Verificación</span>Esperado, ocurrido y evidencia</h3>
+<table>
+  <tr><th style="width:34%">Condición</th><th style="width:20%">Antes (producción)</th><th>Después (<code>ExcepcionesIT</code>, Newman, CI)</th></tr>
+  <tr><td>ISBN de 25 caracteres</td><td class="mal">201 (y error de BD en compose)</td><td class="ok">400 “máximo 20 caracteres”, sin registro</td></tr>
+  <tr><td>JSON mal formado · <code>/api/libros/abc</code></td><td class="med">400 con formato distinto</td><td class="ok">400 <code>{"mensaje": ...}</code>, sin traza</td></tr>
+  <tr><td>Contenido <code>text/plain</code> · libro inexistente</td><td>—</td><td class="ok">415 · 404 con mensaje uniforme</td></tr>
+  <tr><td>Falla interna al guardar el préstamo (simulada)</td><td>—</td><td class="ok">500 genérico con código; <b>el stock vuelve a 3</b> (<i>rollback</i>)</td></tr>
+</table>
+<pre><span class="com">// ExcepcionesIT.fallaInternaHaceRollback(): el repositorio lanza una excepción con SQL en su mensaje</span>
+when(prestamoRepository.save(any(Prestamo.class)))
+    .thenThrow(new IllegalStateException("Fallo simulado: SELECT * FROM prestamos (conexión perdida)"));
+<span class="ok">HTTP 500 {"mensaje":"Ocurrió un error interno. Código de seguimiento: 9cc58e34"}</span>  <span class="com">// sin SQL ni clases</span>
+<span class="com">log: ERROR ... ManejadorErrores : Error inesperado [9cc58e34]  + traza completa (solo en el servidor)</span>
+assertEquals(3, libro.getEjemplaresDisponibles());   <span class="ok">// @Transactional revirtió el descuento</span></pre>
+
+<!-- ============ 7 ============ -->
+<h2>7. Evidencia de la verificación automatizada</h2>
+<table>
+  <tr><th style="width:30%">Nivel</th><th style="width:20%">Resultado</th><th>Detalle</th></tr>
+  <tr><td>Backend: unitarias + integración</td><td class="ok">56 + 36 pruebas, 0 fallas</td><td>Nuevas: <code>ControlAccesoIT</code> (10), <code>InyeccionIT</code> (5), <code>ExcepcionesIT</code> (4), <code>ValidacionEntradasTest</code> (13), <code>ProveedorConCacheTest</code> (5). JaCoCo: 92,2 % de líneas y 91,9 % de ramas.</td></tr>
+  <tr><td>Frontend (Vitest)</td><td class="ok">34 pruebas, 0 fallas</td><td>Sesión, <i>interceptor</i> (solo <code>/api/</code>, cierre ante 401), inicio de sesión y avisos 401/403.</td></tr>
+  <tr><td>API (Newman)</td><td class="ok">25 peticiones, 55 aserciones</td><td>Carpeta “Seguridad (OWASP A01, A05, A10)”, peticiones 18 a 25.</td></tr>
+  <tr><td>E2E (Cypress)</td><td class="ok">7 de 7</td><td>Los flujos de la Unidad 1 ahora inician sesión como bibliotecario.</td></tr>
+  <tr><td>CI: verificación en contenedores</td><td class="ok">12 de 12 comprobaciones</td><td>Paso nuevo del job <i>Contenedores</i>: <code>curl</code> contra nginx → Spring → PostgreSQL con claves aleatorias.</td></tr>
+</table>
+<pre><span class="com"># CI 46341436850 (PR #13) · job "Contenedores" · paso "Verificación de seguridad en los contenedores"</span>
+| A01 GET /api/libros sin credenciales (catálogo público)  | 200      | 200      | <span class="ok">OK</span> |
+| A01 GET /api/estudiantes sin credenciales                | 401      | 401      | <span class="ok">OK</span> |
+| A01 POST /api/prestamos sin credenciales                 | 401      | 401      | <span class="ok">OK</span> |
+| A01 POST /api/libros como ASISTENTE                      | 403      | 403      | <span class="ok">OK</span> |
+| A01 GET /api/estudiantes como BIBLIOTECARIO              | 200      | 200      | <span class="ok">OK</span> |
+| A05 GET /api/libros/1 OR 1=1                             | 400      | 400      | <span class="ok">OK</span> |
+| A10 ISBN de 25 caracteres (columna VARCHAR(20))          | 400      | 400      | <span class="ok">OK</span> |
+| A10 JSON mal formado                                     | 400      | 400      | <span class="ok">OK</span> |
+| A02 cabecera X-Content-Type-Options: nosniff             | presente | presente | <span class="ok">OK</span> |
+| A02 cabecera X-Frame-Options: DENY                       | presente | presente | <span class="ok">OK</span> |
+| A02 cabecera Strict-Transport-Security: max-age=31536000 | presente | presente | <span class="ok">OK</span> |
+| A02 versión de nginx (Server: nginx)                     | oculta   | oculta   | <span class="ok">OK</span> |
+newman: requests 25 · assertions 55 · <span class="ok">failed 0</span></pre>
+<figure><img src="../capturas/seguridad/ci-run-pr13.png" style="width:82%"><figcaption>Figura 3. CI del PR #13: los 5 jobs en <span class="ok">Success</span> (backend, frontend con <code>npm audit</code>, Trivy, contenedores y SonarCloud).</figcaption></figure>
+<div class="dos" style="grid-template-columns: 0.9fr 1.1fr; align-items: center;">
+  <figure><img src="../capturas/seguridad/pr13-sonar.png"><figcaption>Figura 4. SonarCloud en el PR #13: <i>Quality Gate passed</i>, 0 issues, 0 <i>security hotspots</i> y 94,2 % de cobertura del código nuevo.</figcaption></figure>
+  <div>
+    <h3 style="margin-top:0">Costo del control y corrección (JMeter, 50 usuarios × 20 iteraciones)</h3>
+    <p>La primera versión del control calculaba BCrypt en <b>cada</b> petición, y la prueba de carga lo detectó: el p95 pasó de unos 30 ms a más de 1 s.</p>
+    <p>Con <code>ProveedorConCache</code> se recuperó el rendimiento sin quitar BCrypt. En ambas ejecuciones el error fue 0 % y la verificación de stock salió correcta.</p>
+  </div>
+</div>
+<table>
+  <tr><th style="width:34%">Endpoint (p95)</th><th style="width:33%">BCrypt en cada petición · <a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46340704151">46340704151</a></th><th>Con caché de credenciales · <a href="https://github.com/SOCIAbel/bibliotech-pc08/actions/runs/46341436858">46341436858</a></th></tr>
+  <tr><td><code>GET /api/libros</code></td><td class="mal">1057 ms</td><td class="ok">7 ms</td></tr>
+  <tr><td><code>POST /api/prestamos</code></td><td class="mal">1071 ms</td><td class="ok">15 ms</td></tr>
+  <tr><td><code>PUT /api/prestamos/{id}/devolucion</code></td><td class="mal">1090 ms</td><td class="ok">14 ms</td></tr>
+  <tr><td>Rendimiento por endpoint · duración total</td><td>14,0 req/s · 71,3 s</td><td class="ok">97,6 req/s · 10,2 s</td></tr>
+</table>
+
+<!-- ============ 8 ============ -->
+<h2>8. Riesgos residuales y conclusiones</h2>
+<ul>
+  <li><b>Producción:</b> al pasar este cambio a <code>main</code>, se deben definir <code>BIBLIOTECARIO_CLAVE</code> y <code>ASISTENTE_CLAVE</code> en el panel de Render. Mientras tanto la API publicada solo permite consultar el catálogo (falla cerrada). El libro de prueba id 19 debe retirarse de la base de datos de producción.</li>
+  <li><b>Autenticación básica:</b> HTTP Basic con cuentas compartidas por rol es adecuado para el alcance del curso. Para un despliegue real convendría:
+    <ul>
+      <li>una cuenta por persona, para la trazabilidad (A09);</li>
+      <li>tokens con expiración en lugar de guardar las credenciales en <code>sessionStorage</code>;</li>
+      <li>bloqueo tras intentos fallidos.</li>
+    </ul></li>
+  <li><b>Cadena de suministro:</b> las acciones de GitHub se referencian por etiqueta (<code>@v5</code>) y las imágenes base por versión, no por SHA o <i>digest</i>. Dependabot reduce el riesgo, pero fijarlas sería el siguiente paso. Quedan 13 avisos en dependencias de desarrollo que no se despliegan.</li>
+  <li><b>Cabeceras:</b> falta una Content-Security-Policy. Angular inserta estilos en línea, así que requiere configurar <code>autoCsp</code> y probarla antes de activarla.</li>
+</ul>
+<p>La revisión encontró dos problemas <b>comprobados</b> con impacto directo:</p>
+<ul>
+  <li>una API sin control de acceso, que exponía datos personales y permitía alterar el inventario (A01);</li>
+  <li>condiciones excepcionales tratadas de forma distinta según el entorno (A10).</li>
+</ul>
+<p>Ambos quedaron corregidos. En A02 y A03 se reforzaron controles que ya existían. En A05 se confirmó que la inyección no es explotable y se agregaron listas blancas. Cada control tiene ahora una prueba automatizada que se ejecuta en cada Pull Request, así que una regresión haría fallar el pipeline antes de llegar a producción.</p>
+
+</body>
+</html>
