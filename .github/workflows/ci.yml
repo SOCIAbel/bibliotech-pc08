@@ -90,6 +90,10 @@ jobs:
         working-directory: frontend
         run: npx ng lint
 
+      - name: A03 · npm audit (dependencias de producción; falla con HIGH o CRITICAL)
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Pruebas Angular con cobertura
         working-directory: frontend
         run: npx ng test --watch=false --coverage
@@ -113,10 +117,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Crear .env de prueba (contraseña aleatoria, no se guarda)
+      - name: Crear .env de prueba (claves aleatorias, no se guardan)
         run: |
           cp .env.example .env
           sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          sed -i "s/^BIBLIOTECARIO_CLAVE=.*/BIBLIOTECARIO_CLAVE=$(openssl rand -hex 16)/" .env
+          sed -i "s/^ASISTENTE_CLAVE=.*/ASISTENTE_CLAVE=$(openssl rand -hex 16)/" .env
 
       - name: docker compose up -d --build
         run: docker compose up -d --build
@@ -139,7 +145,43 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Colección Postman contra los contenedores (a través del frontend)
-        run: npx --yes newman@6 run postman/coleccion.json --env-var baseUrl=http://localhost:4200
+        run: |
+          set -a; . ./.env; set +a
+          npx --yes newman@6 run postman/coleccion.json --env-var baseUrl=http://localhost:4200 \
+            --env-var usuario=bibliotecario --env-var "clave=$BIBLIOTECARIO_CLAVE" \
+            --env-var usuarioAsistente=asistente --env-var "claveAsistente=$ASISTENTE_CLAVE"
+
+      - name: Verificación de seguridad en los contenedores (A01 · A02 · A05 · A10)
+        run: |
+          set -a; . ./.env; set +a
+          fallas=0
+          comprobar() {  # descripción, esperado, obtenido
+            if [ "$2" = "$3" ]; then r="OK"; else r="FALLA"; fallas=$((fallas+1)); fi
+            echo "| $1 | $2 | $3 | $r |" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          codigo() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          {
+            echo '### Verificación de seguridad (contenedores)'
+            echo '| Prueba | Esperado | Obtenido | Resultado |'
+            echo '|---|---|---|---|'
+          } >> "$GITHUB_STEP_SUMMARY"
+          F=http://localhost:4200
+          JSON='Content-Type: application/json'
+          comprobar "A01 GET /api/libros sin credenciales (catálogo público)" 200 "$(codigo $F/api/libros)"
+          comprobar "A01 GET /api/estudiantes sin credenciales" 401 "$(codigo $F/api/estudiantes)"
+          comprobar "A01 POST /api/prestamos sin credenciales" 401 "$(codigo -X POST -H "$JSON" -d '{"estudianteId":1,"libroId":1}' $F/api/prestamos)"
+          comprobar "A01 POST /api/libros como ASISTENTE" 403 "$(codigo -u "asistente:$ASISTENTE_CLAVE" -X POST -H "$JSON" -d '{"isbn":"SEC-1","titulo":"T","autor":"A","ejemplaresDisponibles":1}' $F/api/libros)"
+          comprobar "A01 GET /api/estudiantes como BIBLIOTECARIO" 200 "$(codigo -u "bibliotecario:$BIBLIOTECARIO_CLAVE" $F/api/estudiantes)"
+          comprobar "A05 GET /api/libros/1 OR 1=1" 400 "$(codigo "$F/api/libros/1%20OR%201=1")"
+          comprobar "A10 ISBN de 25 caracteres (columna VARCHAR(20))" 400 "$(codigo -u "bibliotecario:$BIBLIOTECARIO_CLAVE" -X POST -H "$JSON" -d '{"isbn":"9780134685991-ISBN-LARGO-X","titulo":"T","autor":"A","ejemplaresDisponibles":1}' $F/api/libros)"
+          comprobar "A10 JSON mal formado" 400 "$(codigo -u "bibliotecario:$BIBLIOTECARIO_CLAVE" -X POST -H "$JSON" -d '{"estudianteId": 1,' $F/api/prestamos)"
+          cabeceras=$(curl -s -I $F/ | tr -d '\r')
+          for c in "X-Content-Type-Options: nosniff" "X-Frame-Options: DENY" "Strict-Transport-Security: max-age=31536000"; do
+            if echo "$cabeceras" | grep -qi "^$c"; then comprobar "A02 cabecera $c" presente presente; else comprobar "A02 cabecera $c" presente ausente; fi
+          done
+          servidor=$(echo "$cabeceras" | grep -i '^Server:')
+          if echo "$servidor" | grep -q '/'; then comprobar "A02 versión de nginx ($servidor)" oculta visible; else comprobar "A02 versión de nginx ($servidor)" oculta oculta; fi
+          [ "$fallas" -eq 0 ]
 
       - name: Logs si algo falla
         if: failure()

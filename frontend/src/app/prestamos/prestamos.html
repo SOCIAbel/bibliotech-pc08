@@ -1,3 +1,11 @@
+@if (avisoAcceso()) {
+  <section class="tarjeta tarjeta-aviso">
+    <div class="resultado error" data-cy="aviso-acceso">
+      {{ avisoAcceso() }}. Inicie sesión como personal de la biblioteca (arriba a la derecha).
+    </div>
+  </section>
+}
+
 <section class="tarjeta">
   <h2>Registrar estudiante</h2>
   <div class="dos-columnas">

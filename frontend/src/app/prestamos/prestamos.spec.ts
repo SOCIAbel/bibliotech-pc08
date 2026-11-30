@@ -137,6 +137,20 @@ describe('Pantalla 2 · Registrar préstamo', () => {
     expect(html.querySelector('[data-cy=mensaje-estudiante]')?.textContent).toContain('Ya existe un estudiante');
   });
 
+  it('A01: sin sesión muestra el aviso del backend (401) y no lista estudiantes ni préstamos', () => {
+    // Act: el backend rechaza las consultas con datos personales
+    component.cargar();
+    http.expectOne('/api/libros').flush([LIBRO]);
+    const rechazo = { mensaje: 'Debe iniciar sesión para realizar esta operación' };
+    http.expectOne((r) => r.url === '/api/estudiantes').flush(rechazo, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne((r) => r.method === 'GET' && r.url === '/api/prestamos').flush(rechazo, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    // Assert
+    expect(html.querySelector('[data-cy=aviso-acceso]')?.textContent).toContain('Debe iniciar sesión');
+    expect(component.estudiantes()).toEqual([]);
+    expect(component.prestamos()).toEqual([]);
+  });
+
   describe('RN-05 · préstamos vencidos', () => {
     const HOY = new Date(2026, 10, 28); // 28/11/2026
 

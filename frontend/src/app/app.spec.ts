@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -7,7 +9,7 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
@@ -18,5 +20,6 @@ describe('App', () => {
     expect(html.querySelector('h1')?.textContent).toContain('BiblioTech');
     expect(html.querySelector('[data-cy=nav-libros]')?.getAttribute('href')).toBe('/libros');
     expect(html.querySelector('[data-cy=nav-prestamos]')?.getAttribute('href')).toBe('/prestamos');
+    expect(html.querySelector('[data-cy=form-sesion]')).not.toBeNull();
   });
 });

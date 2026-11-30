@@ -1,5 +1,8 @@
 <section class="tarjeta">
   <h2>Registrar libro</h2>
+  @if (!sesion.esBibliotecario()) {
+    <p class="aviso-acceso" data-cy="aviso-libros">Solo el personal BIBLIOTECARIO puede registrar libros: inicie sesión arriba a la derecha.</p>
+  }
 
   <form [formGroup]="form" (ngSubmit)="registrar()" novalidate data-cy="form-libro">
     <div class="campo">

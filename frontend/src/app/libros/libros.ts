@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Libro, LibroService } from './libro.service';
+import { SesionService } from '../sesion/sesion.service';
 
 /** Rechaza valores formados solo por espacios. */
 export function sinEspacios(control: AbstractControl): ValidationErrors | null {
@@ -21,6 +22,7 @@ export function sinEspacios(control: AbstractControl): ValidationErrors | null {
 export class Libros implements OnInit {
   private readonly libroService = inject(LibroService);
   private readonly fb = inject(FormBuilder);
+  protected readonly sesion = inject(SesionService);
 
   readonly libros = signal<Libro[]>([]);
   readonly mensaje = signal('');

@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import upeu.bibliotech_v2.model.Estudiante;
@@ -15,6 +16,7 @@ import upeu.bibliotech_v2.model.Prestamo;
 import upeu.bibliotech_v2.repository.EstudianteRepository;
 import upeu.bibliotech_v2.repository.LibroRepository;
 import upeu.bibliotech_v2.repository.PrestamoRepository;
+import upeu.bibliotech_v2.seguridad.SeguridadConfig;
 import upeu.bibliotech_v2.service.PrestamoService;
 
 import java.time.LocalDate;
@@ -36,6 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@WithMockUser(roles = SeguridadConfig.BIBLIOTECARIO)
 @DisplayName("Integración: flujo de préstamo y devolución")
 class PrestamoFlujoIT {
 

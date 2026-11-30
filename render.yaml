@@ -21,6 +21,11 @@ services:
         value: prod
       - key: DB_POOL_SIZE
         value: "5"
+      # A01/A02: claves del personal. sync: false -> se escriben a mano en el panel de Render (no en Git)
+      - key: BIBLIOTECARIO_CLAVE
+        sync: false
+      - key: ASISTENTE_CLAVE
+        sync: false
       - key: DB_HOST
         fromDatabase:
           name: bibliotech-db

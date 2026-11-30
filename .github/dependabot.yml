@@ -1,0 +1,42 @@
+# A03 – Cadena de suministro: Dependabot revisa cada semana las dependencias del backend (Maven),
+# del frontend (npm), de las imágenes base (Docker) y de las acciones de GitHub, y abre un PR
+# hacia develop con las actualizaciones agrupadas. Cada PR pasa por el CI completo (Trivy y npm audit incluidos).
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      backend:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      frontend:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      imagenes-base:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      acciones:
+        patterns: ["*"]
