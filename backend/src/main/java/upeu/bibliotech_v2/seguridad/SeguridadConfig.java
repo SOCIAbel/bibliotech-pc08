@@ -7,6 +7,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -18,6 +20,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,9 +45,17 @@ public class SeguridadConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SeguridadConfig.class);
 
+    /** Tiempo que se recuerdan las credenciales ya verificadas con BCrypt (ver {@link ProveedorConCache}). */
+    static final Duration VIGENCIA_CREDENCIALES = Duration.ofMinutes(5);
+
     @Bean
-    SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, RespuestaSeguridad respuesta) throws Exception {
+    SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, RespuestaSeguridad respuesta,
+                                          UserDetailsService cuentas, PasswordEncoder codificador) throws Exception {
+        DaoAuthenticationProvider bcrypt = new DaoAuthenticationProvider(cuentas);
+        bcrypt.setPasswordEncoder(codificador);
         http
+                .authenticationManager(new ProviderManager(
+                        new ProveedorConCache(bcrypt, VIGENCIA_CREDENCIALES, Clock.systemUTC())))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(basic -> basic.authenticationEntryPoint(respuesta))
