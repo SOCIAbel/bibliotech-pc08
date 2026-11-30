@@ -31,6 +31,9 @@ services:
       DB_NAME: ${POSTGRES_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # A01: cuentas del personal (sin clave, o con menos de 12 caracteres, la cuenta no se crea)
+      BIBLIOTECARIO_CLAVE: ${BIBLIOTECARIO_CLAVE:-}
+      ASISTENTE_CLAVE: ${ASISTENTE_CLAVE:-}
     ports:
       - "8080:8080"
     depends_on:

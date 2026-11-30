@@ -1,4 +1,12 @@
 /* Estilos en src/styles.css */
+.tarjeta-aviso {
+  padding: 12px 24px;
+}
+
+.tarjeta-aviso .resultado {
+  margin: 0;
+}
+
 .vencido {
   margin-left: 6px;
   padding: 1px 6px;

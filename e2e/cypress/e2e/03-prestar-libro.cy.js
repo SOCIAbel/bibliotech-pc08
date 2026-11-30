@@ -26,7 +26,8 @@ describe('Flujo 3 · Prestar un libro y ver bajar sus ejemplares', () => {
         cy.get('[data-cy=mensaje-prestamo]').should('contain', 'devuelto');
         cy.contains('[data-cy=tabla-prestamos] tr', libro.titulo)
           .find('[data-cy=estado-prestamo]')
-          .should('have.text', 'DEVUELTO');
+          .invoke('text')
+          .should((texto) => expect(texto.trim()).to.eq('DEVUELTO')); // la celda también aloja la marca VENCIDO (RN-05)
         cy.get('[data-cy=select-libro]').should('contain', `${libro.isbn} - ${libro.titulo} (3 ej.)`);
       });
     });

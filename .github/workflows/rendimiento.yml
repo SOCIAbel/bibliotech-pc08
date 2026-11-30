@@ -33,10 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Crear .env de prueba (contraseña aleatoria, no se guarda)
+      - name: Crear .env de prueba (claves aleatorias, no se guardan)
         run: |
           cp .env.example .env
           sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          sed -i "s/^BIBLIOTECARIO_CLAVE=.*/BIBLIOTECARIO_CLAVE=$(openssl rand -hex 16)/" .env
 
       - name: Levantar PostgreSQL y backend
         run: docker compose up -d --build db backend
@@ -68,9 +69,13 @@ jobs:
       - name: Ejecutar el plan
         run: |
           mkdir -p resultados
+          # A01: el plan se autentica como bibliotecario (HTTP Basic)
+          set -a; . ./.env; set +a
+          AUTH=$(printf 'bibliotecario:%s' "$BIBLIOTECARIO_CLAVE" | base64 -w0)
+          echo "::add-mask::$AUTH"
           ./apache-jmeter-${JMETER_VERSION}/bin/jmeter -n \
             -t performance/bibliotech-carga.jmx \
-            -Jhost=localhost -Jport=8080 -Jusuarios=${USUARIOS} -Jiteraciones=${ITERACIONES} -Jrampa=10 \
+            -Jhost=localhost -Jport=8080 -Jusuarios=${USUARIOS} -Jiteraciones=${ITERACIONES} -Jrampa=10 -Jauth="$AUTH" \
             -l resultados/resultados.jtl -j resultados/jmeter.log \
             -e -o resultados/reporte-html
 

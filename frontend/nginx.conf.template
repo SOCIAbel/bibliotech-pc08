@@ -1,6 +1,8 @@
 server {
     listen ${PORT};
     server_name _;
+    # A02: no revelar la versión de nginx en cabeceras ni páginas de error
+    server_tokens off;
 
     root /usr/share/nginx/html;
     index index.html;
@@ -19,13 +21,18 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_ssl_server_name on;
+        # Las cabeceras de seguridad las pone nginx (abajo); se evita duplicarlas con las del backend
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header X-Content-Type-Options;
         # El backend gratuito en la nube puede tardar en despertar
         proxy_connect_timeout 60s;
         proxy_read_timeout 120s;
     }
 
-    # Cabeceras básicas de seguridad
+    # A02: cabeceras de seguridad
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options DENY always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 }

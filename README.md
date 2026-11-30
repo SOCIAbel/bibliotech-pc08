@@ -36,6 +36,13 @@ Imágenes: `ghcr.io/sociabel/bibliotech-backend:<versión>` y `ghcr.io/sociabel/
 - Ningún secreto vive en el repositorio. En **GitHub Secrets** están `SONAR_TOKEN`, `RENDER_DEPLOY_HOOK_BACKEND` y `RENDER_DEPLOY_HOOK_FRONTEND`. Localmente, las contraseñas van en `.env`, que está en `.gitignore`; solo se versiona `.env.example`.
 - Perfiles de Spring: `dev` (PostgreSQL local, SQL visible), `prod` (contenedores y nube, todo por variables de entorno), `test` y `e2e` (H2 en memoria para pruebas).
 
+### Seguridad (OWASP A01, A02, A03, A05, A10)
+
+- **Control de acceso (Spring Security, HTTP Basic, sin estado):** el catálogo (`GET /api/libros`) es público. `ASISTENTE` consulta estudiantes y préstamos y registra préstamos y devoluciones. Solo `BIBLIOTECARIO` registra libros y estudiantes. Cualquier otra ruta se deniega.
+- **Cuentas:** usuarios `bibliotecario` y `asistente`. Sus claves se configuran con las variables `BIBLIOTECARIO_CLAVE` y `ASISTENTE_CLAVE` (en `.env` o en el panel de Render; mínimo 12 caracteres). Sin clave, la cuenta no se crea y la API solo permite consultar el catálogo.
+- En la aplicación, el personal inicia sesión arriba a la derecha.
+- Informe: `docs/Informe_Seguridad_OWASP_BiblioTech.pdf`.
+
 ## Estructura
 
 ```
@@ -108,7 +115,7 @@ npx newman run ../postman/coleccion.json      # o, con newman global: newman run
 ## Ejecución con Docker Compose
 
 ```bash
-cp .env.example .env        # y cambia POSTGRES_PASSWORD
+cp .env.example .env        # y define POSTGRES_PASSWORD, BIBLIOTECARIO_CLAVE y ASISTENTE_CLAVE
 docker compose up -d --build
 docker compose ps           # db, backend y frontend en estado running
 ```
@@ -122,6 +129,7 @@ Imágenes publicadas: `docker pull ghcr.io/sociabel/bibliotech-backend:v1.0.0` y
 ## Documentación
 
 - Informe del producto: `docs/Informe_Estrategia_Pruebas_BiblioTech.pdf`
+- Informe de seguridad OWASP: `docs/Informe_Seguridad_OWASP_BiblioTech.pdf`
 - Camino básico (grafos, V(G), caminos): `docs/camino-basico.md`
 - Casos de prueba RN-01 / RN-02: `docs/casos-prueba-RN01-RN02.xlsx`
 - Capturas de evidencia: `docs/capturas/`

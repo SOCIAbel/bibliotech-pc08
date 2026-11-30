@@ -41,6 +41,10 @@
             <stringProp name="Header.name">Content-Type</stringProp>
             <stringProp name="Header.value">application/json</stringProp>
           </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Authorization</stringProp>
+            <stringProp name="Header.value">Basic ${__P(auth,)}</stringProp>
+          </elementProp>
         </collectionProp>
       </HeaderManager>
       <hashTree/>
@@ -123,7 +127,7 @@
             <collectionProp name="Arguments.arguments">
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"dni":"J${__property(ejecucion)}-${__counter(FALSE,)}","nombre":"Usuario de carga ${__threadNum}"}</stringProp>
+                <stringProp name="Argument.value">{"dni":"${__intSum(10000000,${__counter(FALSE,)},)}","nombre":"Usuario de carga ${__threadNum}"}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>

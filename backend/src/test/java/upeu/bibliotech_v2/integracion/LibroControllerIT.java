@@ -4,7 +4,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import upeu.bibliotech_v2.controller.LibroController;
@@ -12,6 +14,8 @@ import upeu.bibliotech_v2.exception.DatosInvalidosException;
 import upeu.bibliotech_v2.exception.RecursoNoEncontradoException;
 import upeu.bibliotech_v2.exception.ReglaNegocioException;
 import upeu.bibliotech_v2.model.Libro;
+import upeu.bibliotech_v2.seguridad.RespuestaSeguridad;
+import upeu.bibliotech_v2.seguridad.SeguridadConfig;
 import upeu.bibliotech_v2.service.LibroService;
 
 import java.util.List;
@@ -25,6 +29,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** @WebMvcTest + MockMvc sobre el controlador de libros (Sesión 4). El servicio se simula. */
 @WebMvcTest(LibroController.class)
+@Import({SeguridadConfig.class, RespuestaSeguridad.class})
+@WithMockUser(roles = SeguridadConfig.BIBLIOTECARIO)
 @DisplayName("Controlador: /api/libros")
 class LibroControllerIT {
 

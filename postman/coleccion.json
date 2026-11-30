@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "BiblioTech API",
-    "description": "Pruebas de la API de BiblioTech (RN-01 a RN-04). Ejecutar: newman run postman/coleccion.json",
+    "description": "Pruebas de la API de BiblioTech (RN-01 a RN-05 y controles OWASP A01, A05 y A10). Las peticiones se autentican como bibliotecario (HTTP Basic). Ejecutar: newman run postman/coleccion.json --env-var clave=<clave del bibliotecario>",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -727,6 +727,337 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Seguridad (OWASP A01, A05, A10)",
+      "item": [
+        {
+          "name": "18 GET /estudiantes sin credenciales (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "estudiantes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01: estado HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Mensaje uniforme\", () => pm.expect(pm.response.json().mensaje).to.eql(\"Debe iniciar sesión para realizar esta operación\"));",
+                  "pm.test(\"Sin WWW-Authenticate (el navegador no guarda credenciales)\", () => pm.response.to.not.have.header(\"WWW-Authenticate\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 POST /prestamos sin credenciales (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": {{estudianteId}},\n  \"libroId\": {{libroId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01: estado HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Mensaje uniforme\", () => pm.expect(pm.response.json().mensaje).to.eql(\"Debe iniciar sesión para realizar esta operación\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 POST /libros como ASISTENTE (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "libros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"SEC-{{$timestamp}}\",\n  \"titulo\": \"No autorizado\",\n  \"autor\": \"Asistente\",\n  \"ejemplaresDisponibles\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{usuarioAsistente}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{claveAsistente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01: estado HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Mensaje de permiso\", () => pm.expect(pm.response.json().mensaje).to.eql(\"No tiene permiso para realizar esta operación\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 GET /sesion como BIBLIOTECARIO (200 con rol)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sesion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sesion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Rol BIBLIOTECARIO\", () => pm.expect(pm.response.json().roles).to.include(\"BIBLIOTECARIO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 GET /libros/abc (400 sin detalles internos)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/libros/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "libros",
+                "abc"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A10: estado HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Mensaje uniforme sin traza\", () => { pm.expect(r.mensaje).to.be.a(\"string\"); pm.expect(r).to.not.have.property(\"trace\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 POST /libros ISBN de 25 caracteres (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "libros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"9780134685991-ISBN-LARGO-X\",\n  \"titulo\": \"ISBN largo\",\n  \"autor\": \"Prueba\",\n  \"ejemplaresDisponibles\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A10: estado HTTP 400 (no 500 de la base de datos)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje del ISBN\", () => pm.expect(pm.response.json().mensaje).to.include(\"máximo 20 caracteres\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 POST /estudiantes DNI con inyección SQL (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "estudiantes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"' OR '1'='1\",\n  \"nombre\": \"Intruso\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A05: estado HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Lista blanca del DNI\", () => pm.expect(pm.response.json().mensaje).to.eql(\"El DNI debe tener exactamente 8 dígitos\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 POST /prestamos estudianteId \"1 OR 1=1\" (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": \"1 OR 1=1\",\n  \"libroId\": {{libroId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A05: estado HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje uniforme\", () => pm.expect(pm.response.json().mensaje).to.include(\"JSON\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -761,6 +1092,37 @@
     {
       "key": "prestamoId",
       "value": ""
+    },
+    {
+      "key": "usuario",
+      "value": "bibliotecario"
+    },
+    {
+      "key": "clave",
+      "value": "clave-e2e-bibliotecario"
+    },
+    {
+      "key": "usuarioAsistente",
+      "value": "asistente"
+    },
+    {
+      "key": "claveAsistente",
+      "value": "clave-e2e-asistente"
     }
-  ]
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{usuario}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{clave}}",
+        "type": "string"
+      }
+    ]
+  }
 }

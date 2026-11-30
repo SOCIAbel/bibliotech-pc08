@@ -1,0 +1,23 @@
+@if (sesion.sesion(); as s) {
+  <div class="sesion-activa">
+    <span data-cy="usuario-sesion">{{ s.usuario }} · {{ s.roles.join(', ') }}</span>
+    <button type="button" (click)="cerrar()" data-cy="btn-cerrar-sesion">Cerrar sesión</button>
+  </div>
+} @else {
+  <form class="form-sesion" (ngSubmit)="ingresar()" data-cy="form-sesion">
+    <input name="usuario" [(ngModel)]="usuario" placeholder="Usuario" autocomplete="username" aria-label="Usuario" data-cy="usuario" />
+    <input
+      name="clave"
+      type="password"
+      [(ngModel)]="clave"
+      placeholder="Clave"
+      autocomplete="current-password"
+      aria-label="Clave"
+      data-cy="clave"
+    />
+    <button type="submit" [disabled]="enviando()" data-cy="btn-ingresar">Ingresar</button>
+  </form>
+  @if (error()) {
+    <small class="error-sesion" data-cy="error-sesion">{{ error() }}</small>
+  }
+}

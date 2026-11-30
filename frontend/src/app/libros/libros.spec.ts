@@ -42,6 +42,10 @@ describe('Pantalla 1 · Catálogo de libros', () => {
     fixture.detectChanges();
   };
 
+  it('A01: sin sesión de BIBLIOTECARIO avisa que solo ese rol registra libros', () => {
+    expect(html.querySelector('[data-cy=aviso-libros]')?.textContent).toContain('BIBLIOTECARIO');
+  });
+
   it('lista los libros del backend con su estado', () => {
     // Assert
     const filas = html.querySelectorAll('[data-cy=tabla-libros] tbody tr');

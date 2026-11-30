@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Libro, LibroService } from '../libros/libro.service';
 import { Estudiante, Prestamo, PrestamoService } from './prestamo.service';
+import { SesionService } from '../sesion/sesion.service';
 
 interface Aviso {
   texto: string;
@@ -16,29 +17,45 @@ interface Aviso {
   templateUrl: './prestamos.html',
   styleUrl: './prestamos.css',
 })
-export class Prestamos implements OnInit {
+export class Prestamos {
   private readonly prestamoService = inject(PrestamoService);
   private readonly libroService = inject(LibroService);
+  private readonly sesion = inject(SesionService);
 
   readonly libros = signal<Libro[]>([]);
   readonly estudiantes = signal<Estudiante[]>([]);
   readonly prestamos = signal<Prestamo[]>([]);
   readonly avisoEstudiante = signal<Aviso | null>(null);
   readonly avisoPrestamo = signal<Aviso | null>(null);
+  /** A01: mensaje del backend (401/403) cuando no hay sesión o el rol no alcanza. */
+  readonly avisoAcceso = signal('');
 
   dni = '';
   nombre = '';
   estudianteId: number | null = null;
   libroId: number | null = null;
 
-  ngOnInit(): void {
-    this.cargar();
+  constructor() {
+    // Carga al abrir la pantalla y vuelve a cargar cuando se inicia o cierra sesión
+    effect(() => {
+      this.sesion.sesion();
+      untracked(() => this.cargar());
+    });
   }
 
   cargar(): void {
     this.libroService.listar().subscribe((l) => this.libros.set(l));
-    this.prestamoService.listarEstudiantes().subscribe((e) => this.estudiantes.set(e));
-    this.prestamoService.listar().subscribe((p) => this.prestamos.set(p));
+    this.prestamoService.listarEstudiantes().subscribe({
+      next: (e) => {
+        this.estudiantes.set(e);
+        this.avisoAcceso.set('');
+      },
+      error: (e: HttpErrorResponse) => this.sinAcceso(e),
+    });
+    this.prestamoService.listar().subscribe({
+      next: (p) => this.prestamos.set(p),
+      error: (e: HttpErrorResponse) => this.sinAcceso(e),
+    });
   }
 
   registrarEstudiante(): void {
@@ -91,6 +108,12 @@ export class Prestamos implements OnInit {
     const mes = String(hoy.getMonth() + 1).padStart(2, '0');
     const dia = String(hoy.getDate()).padStart(2, '0');
     return prestamo.fechaVencimiento < `${hoy.getFullYear()}-${mes}-${dia}`;
+  }
+
+  private sinAcceso(e: HttpErrorResponse): void {
+    this.estudiantes.set([]);
+    this.prestamos.set([]);
+    this.avisoAcceso.set(this.mensajeDe(e, 'No se pudieron cargar los estudiantes y préstamos.'));
   }
 
   private mensajeDe(e: HttpErrorResponse, porDefecto: string): string {

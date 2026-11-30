@@ -95,3 +95,12 @@ td {
 .estado.no-disponible {
   color: #a71d2a;
 }
+
+/* A01: aviso cuando la operación requiere iniciar sesión */
+.aviso-acceso {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-left: 4px solid #b8860b;
+  background: #fff8e1;
+  font-size: 0.9rem;
+}
